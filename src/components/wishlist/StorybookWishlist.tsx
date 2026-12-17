@@ -13,6 +13,7 @@ interface WishlistViewProps {
   event: Event;
   items: WishlistItem[];
   saving: boolean;
+  readOnly?: boolean;
   onAdd: (input: WishlistItemInput) => Promise<void>;
   onUpdate: (itemId: string, input: WishlistItemInput) => Promise<void>;
   onDelete: (itemId: string) => Promise<void>;
@@ -23,6 +24,7 @@ export function StorybookWishlist({
   event,
   items,
   saving,
+  readOnly = false,
   onAdd,
   onUpdate,
   onDelete,
@@ -205,16 +207,18 @@ export function StorybookWishlist({
           <Snowflake className="w-3.5 h-3.5 text-[#8A6A2F]" />
         </div>
 
-        {items.length === 0 && !adding ? (
+        {items.length === 0 && (!adding || readOnly) ? (
           <div className="py-10 text-center">
             <p className="font-['Fraunces'] text-xl mb-1">Nothing written on this sheet yet</p>
             <p className="text-xs text-[#6E6A5C]">
-              Add a few wishes below to guide your Secret Santa.
+              {readOnly
+                ? 'No wishes were added before the exchange date.'
+                : 'Add a few wishes below to guide your Secret Santa.'}
             </p>
           </div>
         ) : (
           items.map((item) => {
-            if (editingId === item.id) {
+            if (!readOnly && editingId === item.id) {
               return <div key={item.id}>{renderForm()}</div>;
             }
             const stars = priorityToStars(item.priority);
@@ -242,8 +246,12 @@ export function StorybookWishlist({
                       <button
                         key={s}
                         type="button"
+                        disabled={readOnly}
                         aria-label={`Priority ${s}`}
-                        onClick={() => void onChangePriority(item, s)}
+                        className={readOnly ? '!cursor-default' : undefined}
+                        onClick={() => {
+                          if (!readOnly) void onChangePriority(item, s);
+                        }}
                       >
                         <i className={s <= stars ? 'on' : ''} />
                       </button>
@@ -257,38 +265,41 @@ export function StorybookWishlist({
                       : '—'}
                     <span>estimated</span>
                   </div>
-                  <div className="acts">
-                    <button
-                      type="button"
-                      aria-label={`Edit ${item.name}`}
-                      onClick={() => startEdit(item)}
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${item.name}`}
-                      onClick={() => void onDelete(item.id)}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  {!readOnly && (
+                    <div className="acts">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${item.name}`}
+                        onClick={() => startEdit(item)}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.name}`}
+                        onClick={() => void onDelete(item.id)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             );
           })
         )}
 
-        {adding ? (
-          renderForm()
-        ) : (
-          <div className="add">
-            <span className="cir">+</span>
-            <button type="button" onClick={startAdd}>
-              add a wish
-            </button>
-          </div>
-        )}
+        {!readOnly &&
+          (adding ? (
+            renderForm()
+          ) : (
+            <div className="add">
+              <span className="cir">+</span>
+              <button type="button" onClick={startAdd}>
+                add a wish
+              </button>
+            </div>
+          ))}
 
         <div className="sheet-foot">
           <span className="f">

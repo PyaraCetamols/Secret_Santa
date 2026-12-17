@@ -92,7 +92,7 @@ export function StorybookJoinView({
                     const clean = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
                     onCodeChange(Array.from({ length: 6 }, (_, i) => clean[i] || ''));
                   }}
-                  placeholder="WINTER"
+                  placeholder="6-character code"
                 />
                 <div className="flex justify-center gap-4 mt-2 text-[10px] tracking-[0.16em] uppercase text-[#6E6A5C]">
                   <span>Demo codes:</span>

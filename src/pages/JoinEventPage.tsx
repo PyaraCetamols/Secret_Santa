@@ -10,7 +10,7 @@ import { eventService } from '../services';
 import type { EventInvitePreview } from '../types';
 
 function toCodeArray(raw?: string): string[] {
-  const clean = (raw || 'WINTER').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
+  const clean = (raw || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
   return Array.from({ length: 6 }, (_, i) => clean[i] || '');
 }
 
@@ -27,11 +27,9 @@ export function JoinEventPage() {
   const [joinError, setJoinError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (inviteCode) {
-      setCodeChars(toCodeArray(inviteCode));
-      setJoinedSuccess(false);
-      setJoinError(null);
-    }
+    setCodeChars(toCodeArray(inviteCode));
+    setJoinedSuccess(false);
+    setJoinError(null);
   }, [inviteCode]);
 
   const code = codeChars.join('');

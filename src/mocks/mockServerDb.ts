@@ -735,6 +735,15 @@ class MockServerDatabase {
     return wl;
   }
 
+  private assertWishlistEditable(event: Event): void {
+    const exchangeTime = new Date(event.exchangeDate).getTime();
+    if (!Number.isNaN(exchangeTime) && Date.now() > exchangeTime) {
+      throw new Error(
+        `The exchange date (${event.exchangeDate.slice(0, 10)}) has passed. This wishlist is now read-only.`
+      );
+    }
+  }
+
   public async getMyWishlist(eventId: string): Promise<Wishlist> {
     await delay(180);
     const { user } = this.requireMember(eventId);
@@ -744,7 +753,8 @@ class MockServerDatabase {
 
   public async addItem(eventId: string, data: WishlistItemInput): Promise<WishlistItem> {
     await delay(200);
-    const { user } = this.requireMember(eventId);
+    const { user, event } = this.requireMember(eventId);
+    this.assertWishlistEditable(event);
     const wl = this.ensureMyWishlist(eventId, user);
     const newItem: WishlistItem = {
       id: `wi-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -768,7 +778,8 @@ class MockServerDatabase {
     data: WishlistItemInput
   ): Promise<WishlistItem> {
     await delay(180);
-    const { user } = this.requireMember(eventId);
+    const { user, event } = this.requireMember(eventId);
+    this.assertWishlistEditable(event);
     const wl = this.ensureMyWishlist(eventId, user);
     const item = wl.items.find((i) => i.id === itemId);
     if (!item) {
@@ -786,7 +797,8 @@ class MockServerDatabase {
 
   public async deleteItem(eventId: string, itemId: string): Promise<void> {
     await delay(160);
-    const { user } = this.requireMember(eventId);
+    const { user, event } = this.requireMember(eventId);
+    this.assertWishlistEditable(event);
     const wl = this.ensureMyWishlist(eventId, user);
     const idx = wl.items.findIndex((i) => i.id === itemId);
     if (idx === -1) {
@@ -801,7 +813,8 @@ class MockServerDatabase {
 
   public async reorderItems(eventId: string, orderedItemIds: string[]): Promise<Wishlist> {
     await delay(140);
-    const { user } = this.requireMember(eventId);
+    const { user, event } = this.requireMember(eventId);
+    this.assertWishlistEditable(event);
     const wl = this.ensureMyWishlist(eventId, user);
     const byId = new Map(wl.items.map((i) => [i.id, i]));
     const reordered: WishlistItem[] = [];

@@ -13,6 +13,7 @@ interface WishlistViewProps {
   event: Event;
   items: WishlistItem[];
   saving: boolean;
+  readOnly?: boolean;
   onAdd: (input: WishlistItemInput) => Promise<void>;
   onUpdate: (itemId: string, input: WishlistItemInput) => Promise<void>;
   onDelete: (itemId: string) => Promise<void>;
@@ -23,6 +24,7 @@ export function AtelierWishlist({
   event,
   items,
   saving,
+  readOnly = false,
   onAdd,
   onUpdate,
   onDelete,
@@ -188,18 +190,20 @@ export function AtelierWishlist({
         <div className="sheet">
           <span className="margin-line" aria-hidden="true" />
 
-          {items.length === 0 && !adding ? (
+          {items.length === 0 && (!adding || readOnly) ? (
             <div className="py-10 text-center">
               <p className="font-['Playfair_Display'] text-xl mb-2">
                 Your gift ledger is currently blank
               </p>
               <p className="text-xs text-[#54695B] mb-5">
-                Add a few thoughtful hints so whoever draws your name knows what you would enjoy.
+                {readOnly
+                  ? 'No wishes were recorded before the exchange date.'
+                  : 'Add a few thoughtful hints so whoever draws your name knows what you would enjoy.'}
               </p>
             </div>
           ) : (
             items.map((item) => {
-              if (editingId === item.id) {
+              if (!readOnly && editingId === item.id) {
                 return <div key={item.id}>{renderForm()}</div>;
               }
               const stars = priorityToStars(item.priority);
@@ -210,8 +214,12 @@ export function AtelierWishlist({
                       <button
                         key={dot}
                         type="button"
+                        disabled={readOnly}
                         aria-label={`Priority ${dot}`}
-                        onClick={() => void onChangePriority(item, dot)}
+                        className={readOnly ? '!cursor-default' : undefined}
+                        onClick={() => {
+                          if (!readOnly) void onChangePriority(item, dot);
+                        }}
                       >
                         <i className={dot <= stars ? 'on' : ''} />
                       </button>
@@ -238,37 +246,40 @@ export function AtelierWishlist({
                       : '—'}
                     <span>estimated</span>
                   </div>
-                  <div className="acts">
-                    <button
-                      type="button"
-                      aria-label={`Edit ${item.name}`}
-                      onClick={() => startEdit(item)}
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${item.name}`}
-                      onClick={() => void onDelete(item.id)}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  {!readOnly && (
+                    <div className="acts">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${item.name}`}
+                        onClick={() => startEdit(item)}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.name}`}
+                        onClick={() => void onDelete(item.id)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })
           )}
 
-          {adding ? (
-            renderForm()
-          ) : (
-            <div className="addrow">
-              <span className="plus">+</span>
-              <button type="button" onClick={startAdd}>
-                write another wish
-              </button>
-            </div>
-          )}
+          {!readOnly &&
+            (adding ? (
+              renderForm()
+            ) : (
+              <div className="addrow">
+                <span className="plus">+</span>
+                <button type="button" onClick={startAdd}>
+                  write another wish
+                </button>
+              </div>
+            ))}
 
           <div className="sheet-foot">
             <span>

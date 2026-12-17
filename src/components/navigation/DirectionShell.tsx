@@ -93,7 +93,8 @@ export function DirectionShell({
       .getEvents()
       .then((evList) => {
         if (mounted) {
-          setFallbackEventId(evList[0]?.id ?? null);
+          const firstLive = evList.find((ev) => ev.status !== 'EXCHANGE_COMPLETED');
+          setFallbackEventId(firstLive?.id ?? evList[0]?.id ?? null);
         }
       })
       .catch(() => {
