@@ -97,6 +97,8 @@ export function EventDashboardPage() {
   const [setStatus, setSetStatus] = useState<EventStatus>('DRAFT');
   const [savingSettings, setSavingSettings] = useState(false);
 
+  const [noEventsEmpty, setNoEventsEmpty] = useState(false);
+
   const flashFeedback = (msg: string) => {
     setFeedback(msg);
     setActionError(null);
@@ -106,13 +108,24 @@ export function EventDashboardPage() {
   };
 
   const loadAll = useCallback(async () => {
-    if (!eventId) {
-      setError('No event ID provided.');
-      setLoading(false);
-      return;
-    }
     setLoading(true);
     setError(null);
+    setNoEventsEmpty(false);
+    if (!eventId) {
+      try {
+        const list = await eventService.getEvents();
+        if (list.length > 0) {
+          navigate(`/events/${list[0].id}`, { replace: true });
+          return;
+        }
+        setNoEventsEmpty(true);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unable to load events.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
     try {
       const [ev, parts, resList, dStatus, actLog] = await Promise.all([
         eventService.getEvent(eventId),
@@ -420,6 +433,55 @@ export function EventDashboardPage() {
 
         {loading ? (
           <LoadingState message="Loading event details…" />
+        ) : noEventsEmpty ? (
+          <div
+            className={
+              direction === 'atelier'
+                ? 'at-card-framed max-w-2xl mx-auto text-center py-12 my-4'
+                : direction === 'workshop'
+                ? 'ws-panel max-w-2xl mx-auto p-10 text-center my-4'
+                : 'letter-card max-w-2xl mx-auto !py-12 !px-8 text-center my-4'
+            }
+          >
+            <p className="text-[10px] uppercase tracking-[0.24em] opacity-70 m-0 mb-2">
+              {direction === 'atelier'
+                ? 'Atelier Commissions'
+                : direction === 'workshop'
+                ? 'Workshop Bench'
+                : 'Your Chapters'}
+            </p>
+            <h1 className={`${headingCls} text-3xl sm:text-4xl m-0 mb-2`}>
+              {direction === 'atelier'
+                ? 'No Secret Santa commissions yet'
+                : direction === 'workshop'
+                ? 'No events on your bench yet'
+                : 'No Secret Santa events yet'}
+            </h1>
+            <p className="text-sm opacity-80 max-w-md mx-auto mb-7">
+              Create your own Secret Santa exchange to invite friends and family, or join an
+              existing celebration using an invitation code.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link to="/create-event" className={primaryBtnCls}>
+                <Plus className="w-4 h-4" />
+                {direction === 'atelier'
+                  ? 'New commission'
+                  : direction === 'workshop'
+                  ? 'Wrap a new event'
+                  : 'Create event'}
+              </Link>
+              <Link
+                to="/join"
+                className={
+                  direction === 'storybook'
+                    ? 'px-5 h-[48px] inline-flex items-center border border-[#22201A]/30 text-xs uppercase tracking-[0.18em] text-[#22201A]'
+                    : secondaryBtnCls
+                }
+              >
+                Join with a code
+              </Link>
+            </div>
+          </div>
         ) : error || !event ? (
           <ErrorState
             title="Event unavailable"
