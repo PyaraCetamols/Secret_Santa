@@ -61,6 +61,17 @@
   color: inherit;
   text-decoration: none;
   flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+}
+
+.dir-atelier .mark:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 6px;
+}
+
+.dir-atelier .mark:active {
+  opacity: 0.78;
 }
 
 .dir-atelier .crest {
@@ -75,6 +86,13 @@
   font-style: italic;
   font-size: 19px;
   line-height: 1;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.dir-atelier .mark:hover .crest {
+  border-color: var(--gold);
+  color: var(--gold);
+  background-color: rgba(176, 138, 74, 0.08);
 }
 
 .dir-atelier .wordmark {
@@ -83,6 +101,11 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.05;
+  transition: color 0.2s ease;
+}
+
+.dir-atelier .mark:hover .wordmark {
+  color: var(--ever);
 }
 
 .dir-atelier .wordmark span {
