@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Check, Gift, Plus } from 'lucide-react';
 import { useAuth } from '../app/providers/AuthProvider';
 import { useDirection } from '../app/providers/DirectionProvider';
 import { DirectionShell } from '../components/navigation/DirectionShell';
@@ -16,10 +16,12 @@ export function WishlistPage() {
   const { eventId } = useParams<{ eventId: string }>();
   const { user } = useAuth();
   const { direction } = useDirection();
+  const navigate = useNavigate();
 
   const [event, setEvent] = useState<Event | null>(null);
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [noEventsEmpty, setNoEventsEmpty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; deletedItem?: WishlistItem } | null>(null);
@@ -32,13 +34,24 @@ export function WishlistPage() {
   };
 
   const loadWishlist = useCallback(async () => {
-    if (!eventId) {
-      setError('No event selected.');
-      setLoading(false);
-      return;
-    }
     setLoading(true);
     setError(null);
+    setNoEventsEmpty(false);
+    if (!eventId) {
+      try {
+        const list = await eventService.getEvents();
+        if (list.length > 0) {
+          navigate(`/events/${list[0].id}/wishlist`, { replace: true });
+          return;
+        }
+        setNoEventsEmpty(true);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not load your wishlists.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
     try {
       const [ev, wl] = await Promise.all([
         eventService.getEvent(eventId),
@@ -140,12 +153,87 @@ export function WishlistPage() {
   return (
     <DirectionShell
       activeNav="wishlists"
-      compact={direction === 'storybook'}
+      compact={Boolean(event) && direction === 'storybook'}
       backTo={event ? `/events/${event.id}` : '/dashboard'}
       backLabel={direction === 'storybook' ? 'Back to the evening' : undefined}
     >
       {loading ? (
         <LoadingState message="Opening your gift ledger…" />
+      ) : noEventsEmpty ? (
+        <main
+          className={
+            direction === 'atelier'
+              ? 'at-main max-w-3xl'
+              : direction === 'workshop'
+              ? 'ws-main max-w-3xl'
+              : 'sb-main max-w-3xl'
+          }
+        >
+          <div
+            className={
+              direction === 'atelier'
+                ? 'at-card-framed text-center py-12'
+                : direction === 'workshop'
+                ? 'ws-panel p-10 text-center'
+                : 'letter-card !py-12 !px-8 text-center'
+            }
+          >
+            <Gift className="w-8 h-8 mx-auto mb-3 opacity-75" />
+            <p className="text-[10px] uppercase tracking-[0.24em] opacity-70 m-0 mb-2">
+              {direction === 'atelier'
+                ? 'My Gift Ledger'
+                : direction === 'workshop'
+                ? 'Workshop Wishlist'
+                : 'Christmas List'}
+            </p>
+            <h1
+              className={
+                direction === 'atelier'
+                  ? "font-['Playfair_Display'] text-3xl sm:text-4xl font-medium m-0 mb-2"
+                  : direction === 'workshop'
+                  ? "font-['Fredoka'] text-3xl sm:text-4xl font-medium m-0 mb-2"
+                  : "font-['Fraunces'] text-3xl sm:text-4xl font-light m-0 mb-2"
+              }
+            >
+              No wishlists yet
+            </h1>
+            <p className="text-sm opacity-80 max-w-md mx-auto mb-7">
+              Each wishlist belongs to a Secret Santa event so your assigned Santa knows what you
+              would love to unwrap. Create or join an event first to start writing your wishes.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/create-event"
+                className={
+                  direction === 'atelier'
+                    ? 'at-btn'
+                    : direction === 'workshop'
+                    ? 'btn btn-cran'
+                    : 'btn-dark !w-auto px-6 inline-flex items-center'
+                }
+              >
+                <Plus className="w-4 h-4" />
+                {direction === 'atelier'
+                  ? 'New commission'
+                  : direction === 'workshop'
+                  ? 'Wrap a new event'
+                  : 'Create event'}
+              </Link>
+              <Link
+                to="/join"
+                className={
+                  direction === 'atelier'
+                    ? 'at-btn-outline'
+                    : direction === 'workshop'
+                    ? 'btn btn-cream'
+                    : 'px-5 h-[46px] inline-flex items-center border border-[#22201A]/30 text-xs uppercase tracking-[0.18em] text-[#22201A]'
+                }
+              >
+                Join with a code
+              </Link>
+            </div>
+          </div>
+        </main>
       ) : error || !event || !user ? (
         <ErrorState
           title="Unable to load wishlist"

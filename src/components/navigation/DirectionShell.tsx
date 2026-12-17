@@ -106,8 +106,10 @@ export function DirectionShell({
 
   const routeEventMatch = location.pathname.match(/^\/events\/([^/]+)/);
   const activeEventId = routeEventMatch?.[1] || fallbackEventId;
-  const defaultEventPath = activeEventId ? `/events/${activeEventId}` : '/dashboard';
-  const defaultWishlistPath = activeEventId ? `/events/${activeEventId}/wishlist` : '/dashboard';
+  const defaultEventPath = activeEventId ? `/events/${activeEventId}` : '/events';
+  const defaultWishlistPath = activeEventId ? `/events/${activeEventId}/wishlist` : '/wishlists';
+  const isLoginPage = location.pathname === '/login';
+  const isSignupPage = location.pathname === '/signup';
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -162,9 +164,41 @@ export function DirectionShell({
                 <span>Sorted</span>
               </span>
             </Link>
-            <Link className="back" to={backTo}>
-              {resolvedBackLabel}
-            </Link>
+            {user ? (
+              <Link className="back" to={backTo}>
+                {resolvedBackLabel}
+              </Link>
+            ) : (
+              <div className="flex items-center gap-4 sm:gap-6 ml-auto">
+                <Link className="back whitespace-nowrap" to={backTo}>
+                  {resolvedBackLabel}
+                </Link>
+                <div className="flex items-center gap-4 pl-4 border-l border-[#1B2A22]/15">
+                  <Link
+                    to="/login"
+                    aria-current={isLoginPage ? 'page' : undefined}
+                    className={`text-[10.5px] font-medium tracking-[0.2em] uppercase pb-1 border-b whitespace-nowrap transition-colors ${
+                      isLoginPage
+                        ? 'text-[#17402C] border-[#B08A4A]'
+                        : 'text-[#54695B] border-transparent hover:text-[#17402C]'
+                    }`}
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    to="/signup"
+                    aria-current={isSignupPage ? 'page' : undefined}
+                    className={`text-[10.5px] font-medium tracking-[0.2em] uppercase pb-1 border-b whitespace-nowrap transition-colors ${
+                      isSignupPage
+                        ? 'text-[#17402C] border-[#B08A4A]'
+                        : 'text-[#54695B] border-transparent hover:text-[#17402C]'
+                    }`}
+                  >
+                    Sign up
+                  </Link>
+                </div>
+              </div>
+            )}
           </header>
         ) : (
           <>
@@ -348,7 +382,6 @@ export function DirectionShell({
     const resolvedBackLabel = backLabel || 'Back to Workshop';
     return (
       <div className="dir-workshop flex flex-col">
-        <div className="wall" aria-hidden="true" />
         <header className="top">
           <Link
             className="logo"
@@ -477,13 +510,19 @@ export function DirectionShell({
               <div className="flex items-center gap-2.5">
                 <Link
                   to="/login"
-                  className="btn btn-cream !h-9 !px-4 !text-xs whitespace-nowrap"
+                  aria-current={isLoginPage ? 'page' : undefined}
+                  className={`btn btn-cream !h-9 !px-4 !text-xs whitespace-nowrap ${
+                    isLoginPage ? 'ring-2 ring-[#F5B940] ring-offset-1 ring-offset-[#0B4A34]' : ''
+                  }`}
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/signup"
-                  className="btn btn-cran !h-9 !px-4 !text-xs whitespace-nowrap"
+                  aria-current={isSignupPage ? 'page' : undefined}
+                  className={`btn btn-cran !h-9 !px-4 !text-xs whitespace-nowrap ${
+                    isSignupPage ? 'ring-2 ring-[#F5B940] ring-offset-1 ring-offset-[#0B4A34]' : ''
+                  }`}
                 >
                   Sign up
                 </Link>
@@ -512,17 +551,80 @@ export function DirectionShell({
           aria-label="Go to home"
           onKeyDown={handleLogoKeyDown}
         >
-          <b>Secret Santa</b>
-          <span>Sorted</span>
+          <span className="sb-emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M7 30V15C7 8.925 11.925 4 18 4C24.075 4 29 8.925 29 15V30H7Z"
+                fill="#111C2E"
+                stroke="#E3C07F"
+                strokeWidth="1.25"
+              />
+              <path
+                d="M5 30H31"
+                stroke="#E3C07F"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+              />
+              <path
+                d="M18 9.5L19.4 13.6L23.5 15L19.4 16.4L18 20.5L16.6 16.4L12.5 15L16.6 13.6L18 9.5Z"
+                fill="#FFD79A"
+              />
+              <circle cx="12.5" cy="10.5" r="0.9" fill="#F4E7CF" opacity="0.75" />
+              <circle cx="23.8" cy="11.2" r="0.8" fill="#F4E7CF" opacity="0.7" />
+              <path
+                d="M13 26L18 21.5L23 26H13Z"
+                fill="#153A2B"
+                stroke="#E3C07F"
+                strokeWidth="0.9"
+              />
+            </svg>
+          </span>
+          <span className="sb-wordmark">
+            <b>Secret Santa</b>
+            <span>Sorted</span>
+          </span>
         </Link>
 
         {compact ? (
-          <Link
-            className="ml-auto text-[10px] tracking-[0.2em] uppercase text-[#F4E7CF]/65 border-b border-[#E3C07F] pb-0.5 hover:text-[#F4E7CF]"
-            to={backTo}
-          >
-            {resolvedBackLabel}
-          </Link>
+          user ? (
+            <Link
+              className="ml-auto text-[10px] tracking-[0.2em] uppercase text-[#F4E7CF]/65 border-b border-[#E3C07F] pb-0.5 hover:text-[#F4E7CF] whitespace-nowrap"
+              to={backTo}
+            >
+              {resolvedBackLabel}
+            </Link>
+          ) : (
+            <div className="ml-auto flex items-center gap-4 sm:gap-5">
+              <Link
+                className="text-[10px] tracking-[0.2em] uppercase text-[#F4E7CF]/65 border-b border-[#E3C07F]/60 pb-0.5 hover:text-[#F4E7CF] whitespace-nowrap"
+                to={backTo}
+              >
+                {resolvedBackLabel}
+              </Link>
+              <div className="flex items-center gap-4 pl-4 border-l border-[#F4E7CF]/15">
+                <Link
+                  to="/login"
+                  aria-current={isLoginPage ? 'page' : undefined}
+                  className={`text-[11px] uppercase tracking-[0.18em] pb-0.5 border-b whitespace-nowrap transition-colors ${
+                    isLoginPage
+                      ? 'text-[#F4E7CF] border-[#E3C07F]'
+                      : 'text-[#E3C07F]/80 border-transparent hover:text-[#F4E7CF]'
+                  }`}
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/signup"
+                  aria-current={isSignupPage ? 'page' : undefined}
+                  className={`btn btn-cream !h-9 !px-4 whitespace-nowrap ${
+                    isSignupPage ? 'ring-1 ring-[#E3C07F] ring-offset-2 ring-offset-[#0A1220]' : ''
+                  }`}
+                >
+                  Sign up
+                </Link>
+              </div>
+            </div>
+          )
         ) : (
           <>
             {user && (

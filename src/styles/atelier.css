@@ -1403,8 +1403,11 @@
 @media (max-width: 860px) {
   .dir-atelier .mast,
   .dir-atelier .mast-compact {
-    padding: 0 20px;
-    gap: 16px;
+    padding: 10px 20px;
+    min-height: 80px;
+    height: auto;
+    gap: 12px;
+    flex-wrap: wrap;
   }
   .dir-atelier .nav {
     display: none;

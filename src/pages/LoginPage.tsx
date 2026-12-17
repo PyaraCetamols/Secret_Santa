@@ -34,6 +34,7 @@ export function LoginPage() {
     register,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -107,7 +108,7 @@ export function LoginPage() {
       : "font-['Fraunces'] text-4xl font-light";
 
   return (
-    <DirectionShell compact backTo="/dashboard" backLabel="Overview" footerType="minimal">
+    <DirectionShell compact backTo="/" backLabel="Overview" footerType="minimal">
       <main className="max-w-md mx-auto px-5 py-12 relative z-10">
         <div className={cardClass}>
           {direction === 'atelier' && <span className="seal" aria-hidden="true">SS</span>}
@@ -161,7 +162,16 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setForgotOpen((v) => !v);
+                    setForgotOpen((v) => {
+                      const next = !v;
+                      if (next) {
+                        const enteredEmail = getValues('email')?.trim();
+                        if (enteredEmail) {
+                          setForgotEmail(enteredEmail);
+                        }
+                      }
+                      return next;
+                    });
                     setForgotMsg(null);
                   }}
                   className="text-[11px] font-semibold underline opacity-75 hover:opacity-100 mb-1.5 cursor-pointer bg-transparent border-0"

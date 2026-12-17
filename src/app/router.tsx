@@ -97,10 +97,26 @@ export function AppRouter() {
         <Route path="/join/:inviteCode" element={<JoinEventPage />} />
 
         <Route
+          path="/events"
+          element={
+            <RequireAuth>
+              <EventDashboardPage />
+            </RequireAuth>
+          }
+        />
+        <Route
           path="/events/:eventId"
           element={
             <RequireAuth>
               <EventDashboardPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/wishlists"
+          element={
+            <RequireAuth>
+              <WishlistPage />
             </RequireAuth>
           }
         />
