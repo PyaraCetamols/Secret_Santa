@@ -43,6 +43,7 @@ import {
   formatEventStatusLabel,
   formatShortDate,
   getInitials,
+  isEventRegistrationClosed,
   toDateInputValue,
 } from '../utils/format';
 
@@ -161,14 +162,15 @@ export function EventDashboardPage() {
   }, [loadAll, user?.id]);
 
   const isOrganiser = Boolean(user && event && event.organiserId === user.id);
+  const registrationClosedForSharing = Boolean(event && isEventRegistrationClosed(event));
 
   const inviteUrl = useMemo(() => {
-    if (!event?.inviteCode) return '';
+    if (!event?.inviteCode || registrationClosedForSharing) return '';
     return `${window.location.origin}/join/${event.inviteCode}`;
-  }, [event?.inviteCode]);
+  }, [event?.inviteCode, registrationClosedForSharing]);
 
   const handleCopyInvite = async () => {
-    if (!inviteUrl) return;
+    if (!inviteUrl || registrationClosedForSharing) return;
     try {
       await navigator.clipboard.writeText(inviteUrl);
     } catch {
@@ -588,7 +590,13 @@ export function EventDashboardPage() {
 
             {/* TAB 1: OVERVIEW */}
             {activeTab === 'overview' && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+              <div
+                className={
+                  direction === 'storybook'
+                    ? 'grid !grid-cols-1 lg:!grid-cols-3 !gap-8 items-start'
+                    : 'grid grid-cols-1 lg:grid-cols-3 gap-8 items-start'
+                }
+              >
                 <div className="lg:col-span-2 space-y-6">
                   <div className={cardCls}>
                     <h2 className={`${headingCls} text-xl mb-4`}>Event details</h2>
@@ -718,45 +726,63 @@ export function EventDashboardPage() {
                 </div>
 
                 {/* Invite Sidebar */}
-                <aside className={creamCardCls}>
-                  <p className="text-[10px] uppercase tracking-[0.24em] opacity-70 m-0 mb-2">
-                    Invite Guests
-                  </p>
-                  <h3 className={`${headingCls} text-2xl m-0 mb-2`}>Share this exchange</h3>
-                  <p className="text-xs opacity-75 mb-4">
-                    Friends can open the invitation link or enter the code on the Join page.
-                  </p>
+                {registrationClosedForSharing ? (
+                  <aside className={creamCardCls}>
+                    <p className="text-[10px] uppercase tracking-[0.24em] opacity-70 m-0 mb-2">
+                      Registration Closed
+                    </p>
+                    <h3 className={`${headingCls} text-2xl m-0 mb-2`}>Invitations closed</h3>
+                    <p className="text-xs opacity-75 m-0">
+                      Registration for this event is closed. New participants can no longer join.
+                    </p>
+                  </aside>
+                ) : (
+                  <aside className={creamCardCls}>
+                    <p className="text-[10px] uppercase tracking-[0.24em] opacity-70 m-0 mb-2">
+                      Invite Guests
+                    </p>
+                    <h3 className={`${headingCls} text-2xl m-0 mb-2`}>Share this exchange</h3>
+                    <p className="text-xs opacity-75 mb-4">
+                      Friends can open the invitation link or enter the code on the Join page.
+                    </p>
 
-                  {event.inviteCode && (
-                    <div className="p-3.5 border border-current/20 text-center mb-4">
-                      <span className="text-[10px] uppercase tracking-[0.2em] opacity-65 block">
-                        Invite code
-                      </span>
-                      <b className="text-2xl tracking-[0.24em]">{event.inviteCode}</b>
-                    </div>
-                  )}
+                    {event.inviteCode && (
+                      <div className="p-3.5 border border-current/20 text-center mb-4">
+                        <span className="text-[10px] uppercase tracking-[0.2em] opacity-65 block">
+                          Invite code
+                        </span>
+                        <b className="text-2xl tracking-[0.24em]">{event.inviteCode}</b>
+                      </div>
+                    )}
 
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyInvite()}
-                    className={
-                      direction === 'atelier'
-                        ? 'at-btn w-full'
-                        : direction === 'workshop'
-                        ? 'btn btn-cran w-full'
-                        : 'btn-dark'
-                    }
-                  >
-                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                    {copied ? 'Link copied' : 'Copy invitation link'}
-                  </button>
-                </aside>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyInvite()}
+                      className={
+                        direction === 'atelier'
+                          ? 'at-btn w-full'
+                          : direction === 'workshop'
+                          ? 'btn btn-cran w-full'
+                          : 'btn-dark'
+                      }
+                    >
+                      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      {copied ? 'Link copied' : 'Copy invitation link'}
+                    </button>
+                  </aside>
+                )}
               </div>
             )}
 
             {/* TAB 2: PARTICIPANTS */}
             {activeTab === 'participants' && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+              <div
+                className={
+                  direction === 'storybook'
+                    ? 'grid !grid-cols-1 lg:!grid-cols-3 !gap-8 items-start'
+                    : 'grid grid-cols-1 lg:grid-cols-3 gap-8 items-start'
+                }
+              >
                 <div className={`lg:col-span-2 ${cardCls}`}>
                   <div className="flex items-center justify-between mb-5">
                     <div>
@@ -833,34 +859,42 @@ export function EventDashboardPage() {
                 </div>
 
                 <aside className="space-y-6">
-                  <div className={creamCardCls}>
-                    <h3 className={`${headingCls} text-xl mb-2`}>Invitation link</h3>
-                    <p className="text-xs opacity-75 mb-3">
-                      Share code <b>{event.inviteCode}</b> or copy the direct link below.
-                    </p>
-                    <div className="text-[11px] p-2.5 border border-current/20 break-all mb-3 opacity-80">
-                      {inviteUrl}
+                  {registrationClosedForSharing ? (
+                    <div className={creamCardCls}>
+                      <h3 className={`${headingCls} text-xl mb-2`}>Registration closed</h3>
+                      <p className="text-xs opacity-75 m-0">
+                        Registration for this event is closed. New participants can no longer join.
+                      </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyInvite()}
-                      className={
-                        direction === 'atelier'
-                          ? 'at-btn w-full'
-                          : direction === 'workshop'
-                          ? 'btn btn-cran w-full'
-                          : 'btn-dark'
-                      }
-                    >
-                      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      {copied ? 'Copied!' : 'Copy link'}
-                    </button>
-                  </div>
+                  ) : (
+                    <div className={creamCardCls}>
+                      <h3 className={`${headingCls} text-xl mb-2`}>Invitation link</h3>
+                      <p className="text-xs opacity-75 mb-3">
+                        Share code <b>{event.inviteCode}</b> or copy the direct link below.
+                      </p>
+                      <div className="text-[11px] p-2.5 border border-current/20 break-all mb-3 opacity-80">
+                        {inviteUrl}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyInvite()}
+                        className={
+                          direction === 'atelier'
+                            ? 'at-btn w-full'
+                            : direction === 'workshop'
+                            ? 'btn btn-cran w-full'
+                            : 'btn-dark'
+                        }
+                      >
+                        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                        {copied ? 'Copied!' : 'Copy link'}
+                      </button>
+                    </div>
+                  )}
 
                   {!isRealBackendEnabled() &&
                     isOrganiser &&
-                    event.status !== 'DRAW_COMPLETED' &&
-                    event.status !== 'EXCHANGE_COMPLETED' && (
+                    !registrationClosedForSharing && (
                       <form onSubmit={(e) => void handleAddGuest(e)} className={cardCls}>
                         <h3 className={`${headingCls} text-lg mb-2 flex items-center gap-2`}>
                           <UserPlus className="w-4 h-4" />

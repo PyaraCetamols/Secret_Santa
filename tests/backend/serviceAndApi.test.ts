@@ -395,4 +395,103 @@ describe('SecretSanta API handler & privacy/security invariants', () => {
     );
     expect(addFuture.status).toBe(201);
   });
+
+  it('prevents new participants from joining when registration is closed before or after the draw while keeping open events joinable', async () => {
+    const repo = new InMemorySecretSantaRepository();
+    const handler = createApiHandler(new SecretSantaBackendService(repo));
+
+    const openRes = await invoke(handler, 'POST', '/events', ANANYA, {
+      name: 'Open Holiday Swap',
+      exchangeDate: '2026-12-28T18:00:00.000Z',
+      registrationDeadline: '2026-12-26T18:00:00.000Z',
+      budget: 750,
+      currency: 'INR',
+      openRegistrationImmediately: true,
+    });
+    expect(openRes.status).toBe(201);
+    const openEvent = openRes.data as EventRecord;
+
+    const drawnRes = await invoke(handler, 'POST', '/events', ANANYA, {
+      name: 'Sealed Draw Swap',
+      exchangeDate: '2026-12-28T18:00:00.000Z',
+      registrationDeadline: '2026-12-26T18:00:00.000Z',
+      budget: 750,
+      currency: 'INR',
+      openRegistrationImmediately: true,
+    });
+    expect(drawnRes.status).toBe(201);
+    const drawnEvent = drawnRes.data as EventRecord;
+
+    // Two friends join drawnEvent
+    expect((await invoke(handler, 'POST', '/events/join', AMAN, { inviteCode: drawnEvent.inviteCode })).status).toBe(200);
+    expect((await invoke(handler, 'POST', '/events/join', PRIYA, { inviteCode: drawnEvent.inviteCode })).status).toBe(200);
+
+    // Pre-draw explicit registration closure redacts inviteCode and rejects new joins cleanly
+    const closeUpdate = await invoke(handler, 'PATCH', `/events/${drawnEvent.id}`, ANANYA, {
+      registrationClosed: true,
+    });
+    expect(closeUpdate.status).toBe(200);
+    expect((closeUpdate.data as EventRecord).inviteCode).toBe('');
+    const preDrawBlocked = await invoke(handler, 'POST', '/events/join', KABIR, {
+      inviteCode: drawnEvent.inviteCode,
+    });
+    expect(preDrawBlocked.status).toBe(409);
+    expect((preDrawBlocked.data as { code: string; message: string }).code).toBe('REGISTRATION_CLOSED');
+    expect((preDrawBlocked.data as { code: string; message: string }).message).toContain(
+      'Registration is currently closed'
+    );
+
+    // Run draw -> post-draw join attempt returns explicit draw-completed message
+    const runDraw = await invoke(handler, 'POST', `/events/${drawnEvent.id}/draw`, ANANYA);
+    expect(runDraw.status).toBe(200);
+    expect((runDraw.data as { success: boolean }).success).toBe(true);
+
+    const previewDrawn = await invoke(handler, 'GET', `/public/invites/${drawnEvent.inviteCode}`, KABIR);
+    expect(previewDrawn.status).toBe(200);
+    expect((previewDrawn.data as { drawCompleted: boolean; registrationClosed: boolean }).drawCompleted).toBe(true);
+    expect((previewDrawn.data as { registrationClosed: boolean }).registrationClosed).toBe(true);
+
+    const postDrawBlocked = await invoke(handler, 'POST', '/events/join', KABIR, {
+      inviteCode: drawnEvent.inviteCode,
+    });
+    expect(postDrawBlocked.status).toBe(409);
+    expect((postDrawBlocked.data as { code: string; message: string }).code).toBe('ALREADY_DRAWN');
+    expect((postDrawBlocked.data as { code: string; message: string }).message).toBe(
+      'The Secret Santa draw has already been completed. Registration for this event is now closed.'
+    );
+
+    // Existing open event remains unaffected and joinable (and keeps inviteCode visible)
+    const openDetailBefore = await invoke(handler, 'GET', `/events/${openEvent.id}`, ANANYA);
+    expect(openDetailBefore.status).toBe(200);
+    expect((openDetailBefore.data as EventRecord).inviteCode).toBe(openEvent.inviteCode);
+
+    const openJoin = await invoke(handler, 'POST', '/events/join', KABIR, {
+      inviteCode: openEvent.inviteCode,
+    });
+    expect(openJoin.status).toBe(200);
+
+    // Closed / drawn / past-exchange events redact inviteCode from event payloads & previewInvite
+    const closedPreview = await invoke(handler, 'GET', `/public/invites/${drawnEvent.inviteCode}`, KABIR);
+    expect(closedPreview.status).toBe(200);
+    expect((closedPreview.data as { inviteCode: string }).inviteCode).toBe('');
+
+    const drawnDetail = await invoke(handler, 'GET', `/events/${drawnEvent.id}`, ANANYA);
+    expect(drawnDetail.status).toBe(200);
+    expect((drawnDetail.data as EventRecord).inviteCode).toBe('');
+
+    // Passing exchangeDate also redacts inviteCode and blocks joining per event
+    const pastExchange = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const pastDeadline = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+    const expireUpdate = await invoke(handler, 'PATCH', `/events/${openEvent.id}`, ANANYA, {
+      exchangeDate: pastExchange,
+      registrationDeadline: pastDeadline,
+    });
+    expect(expireUpdate.status).toBe(200);
+    expect((expireUpdate.data as EventRecord).inviteCode).toBe('');
+
+    const pastJoin = await invoke(handler, 'POST', '/events/join', TARA, {
+      inviteCode: openEvent.inviteCode,
+    });
+    expect(pastJoin.status).toBe(409);
+  });
 });

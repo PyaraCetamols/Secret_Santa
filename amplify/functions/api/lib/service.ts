@@ -114,14 +114,35 @@ export class SecretSantaBackendService {
 
   // ---- EVENTS ----
 
+  private isRegistrationClosedForSharing(event: EventRecord): boolean {
+    const exchangeTime = new Date(event.exchangeDate).getTime();
+    return (
+      event.status === 'DRAW_COMPLETED' ||
+      event.status === 'EXCHANGE_COMPLETED' ||
+      Boolean(event.registrationClosed) ||
+      (!Number.isNaN(exchangeTime) && Date.now() > exchangeTime)
+    );
+  }
+
+  private sanitizeEventForClient(event: EventRecord): EventRecord {
+    if (!this.isRegistrationClosedForSharing(event)) {
+      return event;
+    }
+    return {
+      ...event,
+      inviteCode: '',
+    };
+  }
+
   public async getEvents(caller: CallerIdentity): Promise<EventRecord[]> {
     await this.ensureUserProfile(caller);
-    return this.repo.getEventsForUser(caller.userId);
+    const events = await this.repo.getEventsForUser(caller.userId);
+    return events.map((ev) => this.sanitizeEventForClient(ev));
   }
 
   public async getEvent(caller: CallerIdentity, eventId: string): Promise<EventRecord> {
     const { event } = await this.requireMember(caller, eventId);
-    return event;
+    return this.sanitizeEventForClient(event);
   }
 
   public async createEvent(caller: CallerIdentity, data: CreateEventData): Promise<EventRecord> {
@@ -199,7 +220,7 @@ export class SecretSantaBackendService {
 
       try {
         await this.repo.createEventTransaction({ event, organiserParticipant, activity });
-        return event;
+        return this.sanitizeEventForClient(event);
       } catch (err) {
         if (err instanceof AppError && err.code === 'CONFLICT' && attempt < 2) {
           continue;
@@ -290,7 +311,7 @@ export class SecretSantaBackendService {
       );
     }
 
-    return this.repo.updateEvent(
+    const updated = await this.repo.updateEvent(
       eventId,
       {
         name: nextName,
@@ -311,6 +332,7 @@ export class SecretSantaBackendService {
       },
       activity
     );
+    return this.sanitizeEventForClient(updated);
   }
 
   private assertValidStatusTransition(from: EventStatus, to: EventStatus): void {
@@ -362,7 +384,9 @@ export class SecretSantaBackendService {
 
     const deadlinePassed =
       new Date(event.registrationDeadline).getTime() < Date.now() - 86400000 * 3;
-    const isExpired = event.status === 'EXCHANGE_COMPLETED' || deadlinePassed;
+    const isExpired =
+      event.status === 'EXCHANGE_COMPLETED' ||
+      (event.status !== 'DRAW_COMPLETED' && deadlinePassed);
 
     return {
       eventId: event.id,
@@ -379,7 +403,7 @@ export class SecretSantaBackendService {
       status: event.status,
       registrationClosed: event.registrationClosed,
       participantCount: event.participantCount,
-      inviteCode: event.inviteCode || code,
+      inviteCode: this.isRegistrationClosedForSharing(event) ? '' : event.inviteCode || code,
       alreadyJoined,
       isExpired,
       drawCompleted: event.status === 'DRAW_COMPLETED' || event.status === 'EXCHANGE_COMPLETED',
@@ -404,11 +428,27 @@ export class SecretSantaBackendService {
 
     const deadlinePassed =
       new Date(event.registrationDeadline).getTime() < Date.now() - 86400000 * 3;
-    if (event.status === 'EXCHANGE_COMPLETED' || deadlinePassed) {
+    const exchangeTime = new Date(event.exchangeDate).getTime();
+    const exchangePassed = !Number.isNaN(exchangeTime) && Date.now() > exchangeTime;
+    if (event.status === 'EXCHANGE_COMPLETED') {
       throw new AppError(409, 'INVITE_EXPIRED', 'This invitation has expired.');
     }
     if (event.status === 'DRAW_COMPLETED') {
-      throw new AppError(409, 'ALREADY_DRAWN', 'The draw has already been completed for this event.');
+      throw new AppError(
+        409,
+        'ALREADY_DRAWN',
+        'The Secret Santa draw has already been completed. Registration for this event is now closed.'
+      );
+    }
+    if (exchangePassed) {
+      throw new AppError(
+        409,
+        'REGISTRATION_CLOSED',
+        'Registration for this event is closed. New participants can no longer join.'
+      );
+    }
+    if (deadlinePassed) {
+      throw new AppError(409, 'INVITE_EXPIRED', 'This invitation has expired.');
     }
     if (event.registrationClosed) {
       throw new AppError(409, 'REGISTRATION_CLOSED', 'Registration is currently closed for this event.');
@@ -450,13 +490,14 @@ export class SecretSantaBackendService {
           })
         : undefined;
 
-    return this.repo.joinEventTransaction({
+    const joined = await this.repo.joinEventTransaction({
       eventId: event.id,
       participant,
       openRegistrationIfDraft: event.status === 'DRAFT',
       activity,
       organiserNotification,
     });
+    return this.sanitizeEventForClient(joined);
   }
 
   public async getActivityLog(caller: CallerIdentity, eventId: string): Promise<ActivityItem[]> {

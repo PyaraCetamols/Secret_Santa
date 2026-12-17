@@ -9,6 +9,7 @@ import {
   formatEventStatusLabel,
   formatNumberWord,
   formatShortDate,
+  isEventRegistrationClosed,
 } from '../../../utils/format';
 
 interface DashboardViewProps {
@@ -37,7 +38,11 @@ export function StorybookDashboard({
   const countdown = useCountdown(nextUpcoming?.registrationDeadline);
   const nightsNum = Math.max(0, Number(countdown.days));
   const primaryActionEvent = activeEvents[0] || events[0];
-  const ticketEvent = invitePreviewEvent || activeEvents[0] || events[0];
+  const openInviteEvents = events.filter((e) => !isEventRegistrationClosed(e));
+  const ticketEvent =
+    invitePreviewEvent && !isEventRegistrationClosed(invitePreviewEvent)
+      ? invitePreviewEvent
+      : openInviteEvents[0] || null;
 
   return (
     <main className="sb-main">
@@ -154,7 +159,7 @@ export function StorybookDashboard({
         </section>
 
         <aside aria-label="Invitation letter">
-          {ticketEvent ? (
+          {ticketEvent && ticketEvent.inviteCode ? (
             <div className="letter-card">
               <span className="seal" aria-hidden="true">
                 SS
@@ -168,17 +173,29 @@ export function StorybookDashboard({
               <div className="rule" />
               <div className="coderow">
                 <span>Code</span>
-                <b>{ticketEvent.inviteCode || '8K4P2M'}</b>
+                <b>{ticketEvent.inviteCode}</b>
               </div>
               <button
                 type="button"
                 className="btn-dark"
-                onClick={() => navigate(`/join/${ticketEvent.inviteCode || '8K4P2M'}`)}
+                onClick={() => navigate(`/join/${ticketEvent.inviteCode}`)}
               >
                 Open invitation
               </button>
               <p className="hand">
                 {formatNumberWord(ticketEvent.participantCount).toLowerCase()} of us so far
+              </p>
+            </div>
+          ) : events.length > 0 ? (
+            <div className="letter-card">
+              <span className="seal" aria-hidden="true">
+                SS
+              </span>
+              <p className="k">Registration Closed</p>
+              <h3>Invitations sealed</h3>
+              <div className="rule" />
+              <p className="text-xs text-[#6E6A5C] text-center m-0">
+                Registration for this event is closed. New participants can no longer join.
               </p>
             </div>
           ) : (

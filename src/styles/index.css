@@ -4,6 +4,16 @@
 @import "./storybook.css";
 
 @layer base {
+  html {
+    font-size: 112.5%;
+  }
+
+  @media (max-width: 639px) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+
   * {
     box-sizing: border-box;
   }

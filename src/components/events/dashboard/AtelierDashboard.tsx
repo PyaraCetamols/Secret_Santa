@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { KeyRound } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCountdown } from '../../../hooks/useCountdown';
 import type { Event, User, Wishlist } from '../../../types';
@@ -7,6 +8,7 @@ import {
   formatEventStatusLabel,
   formatNumberWord,
   formatShortDate,
+  isEventRegistrationClosed,
 } from '../../../utils/format';
 
 interface DashboardViewProps {
@@ -53,7 +55,11 @@ export function AtelierDashboard({
         : `${formatNumberWord(nightsLeft)} ${nightsLeft === 1 ? 'night' : 'nights'} until the exchange`
       : 'Ready for your first seasonal exchange';
 
-  const ticketEvent = invitePreviewEvent || activeEvents[0] || events[0];
+  const openInviteEvents = events.filter((e) => !isEventRegistrationClosed(e));
+  const ticketEvent =
+    invitePreviewEvent && !isEventRegistrationClosed(invitePreviewEvent)
+      ? invitePreviewEvent
+      : openInviteEvents[0] || null;
 
   return (
     <main className="at-main">
@@ -175,15 +181,18 @@ export function AtelierDashboard({
 
           <div className="signed">
             <p>Wrapping paper, scissors and the good pen are in the second drawer.</p>
-            <div className="flex items-center gap-6">
-              <Link to="/join">Join with code</Link>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link className="at-signed-join" to="/join">
+                <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                Join with code
+              </Link>
               <Link to="/create-event">New commission</Link>
             </div>
           </div>
         </section>
 
         <aside aria-label="Invitation and countdown">
-          {ticketEvent ? (
+          {ticketEvent && ticketEvent.inviteCode ? (
             <div className="ticket">
               <span className="seal" aria-hidden="true">
                 SS
@@ -202,14 +211,26 @@ export function AtelierDashboard({
               <div className="hair" />
               <div className="coderow">
                 <span>Code</span>
-                <b>{ticketEvent.inviteCode || '8K4P2M'}</b>
+                <b>{ticketEvent.inviteCode}</b>
               </div>
               <Link
                 className="tlink"
-                to={`/join/${ticketEvent.inviteCode || '8K4P2M'}`}
+                to={`/join/${ticketEvent.inviteCode}`}
               >
                 Open invitation
               </Link>
+            </div>
+          ) : events.length > 0 ? (
+            <div className="ticket">
+              <span className="seal" aria-hidden="true">
+                SS
+              </span>
+              <p className="k">Registration Closed</p>
+              <h2>Invitations sealed</h2>
+              <div className="hair" />
+              <p className="text-xs text-[#54695B] m-0">
+                Registration for this event is closed. New participants can no longer join.
+              </p>
             </div>
           ) : (
             <div className="ticket">

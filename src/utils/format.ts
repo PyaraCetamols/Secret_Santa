@@ -1,4 +1,4 @@
-import type { EventStatus, WishlistPriority } from '../types';
+import type { Event, EventStatus, WishlistPriority } from '../types';
 
 export function formatMoney(amount: number, currency = 'INR'): string {
   const symbols: Record<string, string> = {
@@ -59,6 +59,18 @@ export function formatNumberWord(n: number): string {
     'Twelve',
   ];
   return words[n] ?? String(n);
+}
+
+export function isEventRegistrationClosed(
+  event: Pick<Event, 'status' | 'registrationClosed' | 'exchangeDate'>
+): boolean {
+  const exchangeTime = new Date(event.exchangeDate).getTime();
+  return (
+    event.status === 'DRAW_COMPLETED' ||
+    event.status === 'EXCHANGE_COMPLETED' ||
+    Boolean(event.registrationClosed) ||
+    (!Number.isNaN(exchangeTime) && Date.now() > exchangeTime)
+  );
 }
 
 export function formatEventStatusLabel(status: EventStatus, registrationClosed?: boolean): string {

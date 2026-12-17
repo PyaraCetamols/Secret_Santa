@@ -15,8 +15,8 @@
   background: var(--ivory);
   color: var(--ink);
   font-family: 'Work Sans', system-ui, sans-serif;
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 15.5px;
+  line-height: 24px;
   font-variant-numeric: tabular-nums;
   position: relative;
 }
@@ -32,7 +32,7 @@
 }
 
 .dir-atelier .mast {
-  height: 86px;
+  height: 92px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -97,7 +97,7 @@
 
 .dir-atelier .wordmark {
   font-family: 'Playfair Display', serif;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.05;
@@ -111,7 +111,7 @@
 .dir-atelier .wordmark span {
   display: block;
   font-family: 'Work Sans', sans-serif;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.34em;
   text-transform: uppercase;
@@ -128,7 +128,7 @@
 
 .dir-atelier .nav a,
 .dir-atelier .nav button {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -264,7 +264,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--pine);
@@ -305,14 +305,14 @@
 
 .dir-atelier .sec h2 {
   font-family: 'Playfair Display', serif;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 600;
   letter-spacing: 0.01em;
   margin: 0;
 }
 
 .dir-atelier .sec span {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--pine);
@@ -350,7 +350,7 @@
 
 .dir-atelier .row h3 {
   font-family: 'Playfair Display', serif;
-  font-size: 25px;
+  font-size: 27px;
   line-height: 1.2;
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -361,7 +361,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pine);
@@ -378,7 +378,7 @@
 }
 
 .dir-atelier .state {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ever);
@@ -449,7 +449,7 @@
 .dir-atelier .signed p {
   margin: 0;
   font-family: 'Caveat', cursive;
-  font-size: 20px;
+  font-size: 22px;
   color: var(--pine);
   max-width: 320px;
   line-height: 1.35;
@@ -457,7 +457,7 @@
 
 .dir-atelier .signed a,
 .dir-atelier .gold-link {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--gold);
@@ -469,6 +469,38 @@
   border-top: 0;
   border-left: 0;
   border-right: 0;
+}
+
+.dir-atelier .signed a.at-signed-join {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 22px;
+  background: var(--paper);
+  color: var(--ever);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 2px 10px rgba(27, 42, 34, 0.08);
+  font-family: 'Work Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+
+.dir-atelier .signed a.at-signed-join:hover {
+  background: var(--ever);
+  color: var(--paper);
+  border-color: var(--ever);
+  box-shadow: 0 4px 14px rgba(23, 64, 44, 0.18);
+}
+
+.dir-atelier .signed a.at-signed-join:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .dir-atelier .ticket {
@@ -1266,13 +1298,13 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 46px;
-  padding: 0 26px;
+  height: 50px;
+  padding: 0 28px;
   background: var(--ever);
   color: var(--paper);
   border: 0;
   font-family: 'Work Sans', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -1294,13 +1326,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 44px;
-  padding: 0 22px;
+  height: 48px;
+  padding: 0 24px;
   background: var(--paper);
   color: var(--ever);
   border: 1px solid var(--gold);
   font-family: 'Work Sans', sans-serif;
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -1345,13 +1377,13 @@
 
 .dir-atelier .at-input {
   width: 100%;
-  height: 44px;
+  height: 48px;
   padding: 0 14px;
   background: var(--ivory);
   border: 1px solid var(--line);
   color: var(--ink);
   font-family: 'Work Sans', sans-serif;
-  font-size: 14px;
+  font-size: 15.5px;
   transition: border-color 0.18s, background 0.18s;
 }
 
@@ -1368,7 +1400,7 @@
   border: 1px solid var(--line);
   color: var(--ink);
   font-family: 'Work Sans', sans-serif;
-  font-size: 14px;
+  font-size: 15.5px;
   resize: vertical;
 }
 
@@ -1380,7 +1412,7 @@
 
 .dir-atelier .at-label {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;

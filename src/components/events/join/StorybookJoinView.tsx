@@ -6,6 +6,7 @@ import {
   formatEventStatusLabel,
   formatNumberWord,
   formatShortDate,
+  isEventRegistrationClosed,
 } from '../../../utils/format';
 
 interface JoinViewProps {
@@ -17,6 +18,7 @@ interface JoinViewProps {
   joinedSuccess: boolean;
   joinError: string | null;
   onCodeChange: (chars: string[]) => void;
+  onResetCode: () => void;
   onJoin: () => Promise<void>;
 }
 
@@ -29,10 +31,16 @@ export function StorybookJoinView({
   joinedSuccess,
   joinError,
   onCodeChange,
+  onResetCode,
   onJoin,
 }: JoinViewProps) {
   const navigate = useNavigate();
   const code = codeChars.join('');
+  const registrationLocked = Boolean(
+    preview &&
+      !preview.alreadyJoined &&
+      (preview.isExpired || preview.drawCompleted || isEventRegistrationClosed(preview))
+  );
 
   return (
     <main className="sb-main flex flex-col items-center">
@@ -80,38 +88,40 @@ export function StorybookJoinView({
 
               <div className="rule" />
 
-              <div className="mb-6">
-                <label className="block text-[9.5px] tracking-[0.22em] uppercase text-[#6E6A5C] text-center mb-2">
-                  Invitation code
-                </label>
-                <input
-                  className="sb-input-light text-center tracking-[0.35em] font-semibold uppercase text-lg"
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => {
-                    const clean = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
-                    onCodeChange(Array.from({ length: 6 }, (_, i) => clean[i] || ''));
-                  }}
-                  placeholder="6-character code"
-                />
-                <div className="flex justify-center gap-4 mt-2 text-[10px] tracking-[0.16em] uppercase text-[#6E6A5C]">
-                  <span>Demo codes:</span>
-                  <button
-                    type="button"
-                    className="underline cursor-pointer"
-                    onClick={() => onCodeChange('WINTER'.split(''))}
-                  >
-                    WINTER
-                  </button>
-                  <button
-                    type="button"
-                    className="underline cursor-pointer"
-                    onClick={() => onCodeChange('8K4P2M'.split(''))}
-                  >
-                    8K4P2M
-                  </button>
+              {!registrationLocked && (
+                <div className="mb-6">
+                  <label className="block text-[9.5px] tracking-[0.22em] uppercase text-[#6E6A5C] text-center mb-2">
+                    Invitation code
+                  </label>
+                  <input
+                    className="sb-input-light text-center tracking-[0.35em] font-semibold uppercase text-lg"
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => {
+                      const clean = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
+                      onCodeChange(Array.from({ length: 6 }, (_, i) => clean[i] || ''));
+                    }}
+                    placeholder="6-character code"
+                  />
+                  <div className="flex justify-center gap-4 mt-2 text-[10px] tracking-[0.16em] uppercase text-[#6E6A5C]">
+                    <span>Demo codes:</span>
+                    <button
+                      type="button"
+                      className="underline cursor-pointer"
+                      onClick={() => onCodeChange('WINTER'.split(''))}
+                    >
+                      WINTER
+                    </button>
+                    <button
+                      type="button"
+                      className="underline cursor-pointer"
+                      onClick={() => onCodeChange('8K4P2M'.split(''))}
+                    >
+                      8K4P2M
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {preview && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 mb-6 border-y border-[#22201A]/15 text-center">
@@ -159,7 +169,26 @@ export function StorybookJoinView({
                 </div>
               )}
 
-              {!user ? (
+              {preview?.alreadyJoined ? (
+                <button
+                  type="button"
+                  className="btn-dark flex items-center justify-center gap-2"
+                  onClick={() => navigate(`/events/${preview.eventId}`)}
+                >
+                  Already joined · Open event
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : registrationLocked ? (
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={onResetCode}
+                    className="px-5 h-[46px] inline-flex items-center border border-[#22201A]/30 text-[10.5px] uppercase tracking-[0.2em] bg-transparent cursor-pointer"
+                  >
+                    Try a different invitation code
+                  </button>
+                </div>
+              ) : !user ? (
                 <div className="text-center space-y-3">
                   <p className="text-xs text-[#6E6A5C] m-0">
                     Sign in or create an account to join this winter exchange.
@@ -179,19 +208,10 @@ export function StorybookJoinView({
                     </Link>
                   </div>
                 </div>
-              ) : preview?.alreadyJoined ? (
-                <button
-                  type="button"
-                  className="btn-dark flex items-center justify-center gap-2"
-                  onClick={() => navigate(`/events/${preview.eventId}`)}
-                >
-                  Already joined · Open event
-                  <ArrowRight className="w-4 h-4" />
-                </button>
               ) : (
                 <button
                   type="button"
-                  disabled={joining || code.length < 6 || Boolean(preview?.isExpired)}
+                  disabled={joining || code.length < 6}
                   onClick={() => void onJoin()}
                   className="btn-dark"
                 >
