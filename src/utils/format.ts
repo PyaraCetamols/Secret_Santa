@@ -1,0 +1,97 @@
+import type { EventStatus, WishlistPriority } from '../types';
+
+export function formatMoney(amount: number, currency = 'INR'): string {
+  const symbols: Record<string, string> = {
+    INR: '₹',
+    USD: '$',
+    GBP: '£',
+    EUR: '€',
+  };
+  const sym = symbols[currency] ?? `${currency} `;
+  const locale = currency === 'INR' ? 'en-IN' : 'en-US';
+  return `${sym}${Math.round(amount).toLocaleString(locale)}`;
+}
+
+export function formatBudgetRange(
+  budget: number,
+  currency = 'INR',
+  budgetMin?: number
+): string {
+  if (budgetMin !== undefined && budgetMin > 0 && budgetMin < budget) {
+    return `${formatMoney(budgetMin, currency)}–${formatMoney(budget, currency)}`;
+  }
+  return formatMoney(budget, currency);
+}
+
+export function formatShortDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+export function formatDayMonth(iso: string): { dayMonth: string; weekday: string } {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return { dayMonth: iso, weekday: '' };
+  const day = d.getDate();
+  const month = d.toLocaleDateString('en-GB', { month: 'short' });
+  const weekday = d.toLocaleDateString('en-GB', { weekday: 'long' });
+  return { dayMonth: `${day} ${month}`, weekday };
+}
+
+export function formatNumberWord(n: number): string {
+  const words = [
+    'Zero',
+    'One',
+    'Two',
+    'Three',
+    'Four',
+    'Five',
+    'Six',
+    'Seven',
+    'Eight',
+    'Nine',
+    'Ten',
+    'Eleven',
+    'Twelve',
+  ];
+  return words[n] ?? String(n);
+}
+
+export function formatEventStatusLabel(status: EventStatus, registrationClosed?: boolean): string {
+  if (status === 'DRAFT') return 'Draft';
+  if (status === 'REGISTRATION_OPEN') {
+    return registrationClosed ? 'Registration closed' : 'Registration open';
+  }
+  if (status === 'DRAW_COMPLETED') return 'Draw completed';
+  return 'Exchange completed';
+}
+
+export function priorityToStars(priority: WishlistPriority): number {
+  if (priority === 'HIGH') return 3;
+  if (priority === 'MEDIUM') return 2;
+  return 1;
+}
+
+export function starsToPriority(stars: number): WishlistPriority {
+  if (stars >= 3) return 'HIGH';
+  if (stars === 2) return 'MEDIUM';
+  return 'LOW';
+}
+
+export function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+export function toDateInputValue(iso: string): string {
+  if (!iso) return '';
+  return iso.slice(0, 10);
+}

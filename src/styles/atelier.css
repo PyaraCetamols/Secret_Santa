@@ -1,0 +1,1437 @@
+/* Direction A — The Gift Atelier (Preserved from christmas-directions.canvas) */
+.dir-atelier {
+  --ivory: #F4EBDC;
+  --paper: #FBF5E8;
+  --tint: #EDE2CB;
+  --ever: #17402C;
+  --cran: #9E2B33;
+  --gold: #B08A4A;
+  --pine: #54695B;
+  --ink: #1B2A22;
+  --line: rgba(27, 42, 34, 0.16);
+  --line2: rgba(27, 42, 34, 0.09);
+
+  min-height: 100vh;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: 'Work Sans', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+
+.dir-atelier .grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.28'/%3E%3C/svg%3E");
+}
+
+.dir-atelier .mast {
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 0 64px;
+  position: relative;
+  z-index: 15;
+}
+
+.dir-atelier .mast-compact {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 0 64px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 15;
+}
+
+.dir-atelier .mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.dir-atelier .crest {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--ever);
+  color: var(--ever);
+  display: grid;
+  place-items: center;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.dir-atelier .wordmark {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+
+.dir-atelier .wordmark span {
+  display: block;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin-top: 4px;
+}
+
+.dir-atelier .nav {
+  display: flex;
+  gap: 26px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.dir-atelier .nav a,
+.dir-atelier .nav button {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pine);
+  padding-bottom: 5px;
+  border-bottom: 1px solid transparent;
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s, border-color 0.18s;
+}
+
+.dir-atelier .nav a:hover,
+.dir-atelier .nav button:hover {
+  color: var(--ever);
+}
+
+.dir-atelier .nav a.is-active,
+.dir-atelier .nav button.is-active {
+  color: var(--ever);
+  border-bottom-color: var(--gold);
+}
+
+.dir-atelier .who-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-left: 26px;
+  border-left: 1px solid var(--line);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.dir-atelier .mobile-menu-btn {
+  display: none;
+}
+
+.dir-atelier .who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+.dir-atelier .who img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: saturate(0.85);
+}
+
+.dir-atelier .who .hand {
+  font-family: 'Caveat', cursive;
+  font-size: 19px;
+  color: var(--pine);
+}
+
+.dir-atelier .bell-btn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--pine);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s;
+}
+
+.dir-atelier .bell-btn:hover {
+  color: var(--ever);
+  border-color: var(--gold);
+}
+
+.dir-atelier .bell-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cran);
+}
+
+.dir-atelier .rule2 {
+  height: 4px;
+  margin: 0 64px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  opacity: 0.75;
+}
+
+.dir-atelier .at-main {
+  padding: 44px 64px 96px;
+  max-width: 1440px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.dir-atelier .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.dir-atelier h1.at-h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 56px;
+  line-height: 1.06;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+
+.dir-atelier h1.at-h1 em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.dir-atelier .dateline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.dir-atelier .dateline .d {
+  width: 4px;
+  height: 4px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.dir-atelier .plate {
+  width: 186px;
+  height: 186px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  flex: 0 0 auto;
+  margin: -14px 0 0;
+}
+
+.dir-atelier .cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 64px;
+  align-items: start;
+}
+
+.dir-atelier .sec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.dir-atelier .sec h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+.dir-atelier .sec span {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pine);
+}
+
+.dir-atelier .row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto 22px;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 10px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  transition: background 0.18s;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dir-atelier .row:hover {
+  background: var(--paper);
+}
+
+.dir-atelier .row:hover .go {
+  transform: translateX(4px);
+  color: var(--ever);
+}
+
+.dir-atelier .idx {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 21px;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.dir-atelier .row h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin: 0 0 5px;
+}
+
+.dir-atelier .rmeta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.dir-atelier .rmeta .d {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--pine);
+  opacity: 0.6;
+}
+
+.dir-atelier .state {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ever);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.dir-atelier .state i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ever);
+  display: block;
+}
+
+.dir-atelier .state.is-cran {
+  color: var(--cran);
+}
+
+.dir-atelier .state.is-cran i {
+  background: var(--cran);
+}
+
+.dir-atelier .state.is-mute {
+  color: var(--pine);
+}
+
+.dir-atelier .state.is-mute i {
+  background: var(--pine);
+  opacity: 0.5;
+}
+
+.dir-atelier .go {
+  font-size: 15px;
+  color: var(--pine);
+  transition: transform 0.18s, color 0.18s;
+}
+
+.dir-atelier .row.is-letter {
+  background: var(--tint);
+  border-bottom-color: var(--line);
+}
+
+.dir-atelier .row.is-letter:hover {
+  background: #E6D9BE;
+}
+
+.dir-atelier .seal-sm {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #B8404A, #7E1C24);
+  box-shadow: inset 0 0 0 1px rgba(244, 235, 220, 0.3);
+  display: block;
+}
+
+.dir-atelier .signed {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+
+.dir-atelier .signed p {
+  margin: 0;
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  color: var(--pine);
+  max-width: 320px;
+  line-height: 1.35;
+}
+
+.dir-atelier .signed a,
+.dir-atelier .gold-link {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--gold);
+  padding-bottom: 3px;
+  color: var(--ever);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+}
+
+.dir-atelier .ticket {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  outline: 1px solid rgba(176, 138, 74, 0.42);
+  outline-offset: 6px;
+  padding: 34px 26px 22px;
+  text-align: center;
+}
+
+.dir-atelier .seal {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-7deg);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #BE444D, #7E1C24);
+  color: #F7EDDB;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 19px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 2px rgba(247, 237, 219, 0.28), inset 0 0 0 7px rgba(0, 0, 0, 0.14), 0 2px 6px -2px rgba(27, 42, 34, 0.5);
+}
+
+.dir-atelier .k {
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 10px;
+}
+
+.dir-atelier .ticket h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 25px;
+  line-height: 1.18;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
+}
+
+.dir-atelier .tmeta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin: 0;
+}
+
+.dir-atelier .tmeta .d {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--pine);
+  opacity: 0.55;
+}
+
+.dir-atelier .hair {
+  height: 1px;
+  background: var(--line);
+  margin: 18px 0 14px;
+}
+
+.dir-atelier .coderow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pine);
+}
+
+.dir-atelier .coderow b {
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dir-atelier .tlink {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ever);
+  border-bottom: 1px solid var(--gold);
+  padding-bottom: 3px;
+}
+
+.dir-atelier .stub {
+  margin-top: 42px;
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 18px 20px 20px;
+}
+
+.dir-atelier .stub::before,
+.dir-atelier .stub::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+}
+
+.dir-atelier .stub::before {
+  left: -9px;
+}
+
+.dir-atelier .stub::after {
+  right: -9px;
+}
+
+.dir-atelier .stub-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(27, 42, 34, 0.25);
+}
+
+.dir-atelier .stub-top span {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pine);
+}
+
+.dir-atelier .stub-top b {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dir-atelier .clock {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.dir-atelier .clock .u {
+  text-align: center;
+}
+
+.dir-atelier .clock .n {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.dir-atelier .clock .l {
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin-top: 6px;
+}
+
+.dir-atelier .clock .c {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--gold);
+  line-height: 1;
+  padding-bottom: 6px;
+}
+
+.dir-atelier .wishlink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+}
+
+.dir-atelier .wishlink span {
+  font-family: 'Work Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pine);
+}
+
+/* Atelier Wishlist Sheet */
+.dir-atelier .lede {
+  max-width: 640px;
+  margin-bottom: 30px;
+}
+
+.dir-atelier .lede .k {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin: 0 0 14px;
+}
+
+.dir-atelier .lede .k .d {
+  width: 4px;
+  height: 4px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.dir-atelier .lede h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.dir-atelier .lede h1 em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.dir-atelier .lede .hand {
+  font-family: 'Caveat', cursive;
+  font-size: 21px;
+  color: var(--pine);
+  margin: 10px 0 0;
+}
+
+.dir-atelier .wl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 712px) 248px;
+  gap: 56px;
+  align-items: start;
+}
+
+.dir-atelier .sheet {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 8px 30px 0 66px;
+  box-shadow: 0 1px 0 rgba(27, 42, 34, 0.06);
+}
+
+.dir-atelier .margin-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 46px;
+  width: 1px;
+  background: rgba(158, 43, 51, 0.32);
+}
+
+.dir-atelier .margin-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: rgba(158, 43, 51, 0.16);
+}
+
+.dir-atelier .wl-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line2);
+  position: relative;
+}
+
+.dir-atelier .wl-item:hover {
+  background: rgba(237, 226, 203, 0.42);
+}
+
+.dir-atelier .wl-item:hover .acts,
+.dir-atelier .wl-item:focus-within .acts {
+  opacity: 1;
+}
+
+.dir-atelier .pips {
+  display: flex;
+  gap: 5px;
+  padding-top: 9px;
+}
+
+.dir-atelier .pips button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dir-atelier .pips i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(176, 138, 74, 0.75);
+  display: block;
+}
+
+.dir-atelier .pips i.on {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.dir-atelier .wl-item h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 23px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  margin: 0 0 4px;
+}
+
+.dir-atelier .wl-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 19px;
+  color: var(--pine);
+}
+
+.dir-atelier .plink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ever);
+  border-bottom: 1px solid rgba(176, 138, 74, 0.8);
+  padding-bottom: 2px;
+}
+
+.dir-atelier .price {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.dir-atelier .price span {
+  display: block;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pine);
+  text-align: right;
+  margin-top: 2px;
+}
+
+.dir-atelier .acts {
+  position: absolute;
+  right: 0;
+  bottom: 18px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+.dir-atelier .acts button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--pine);
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dir-atelier .acts button:hover {
+  color: var(--ever);
+  border-color: var(--gold);
+}
+
+.dir-atelier .addrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0;
+  color: var(--pine);
+}
+
+.dir-atelier .addrow .plus {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px dashed var(--gold);
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.dir-atelier .addrow button {
+  font-family: 'Caveat', cursive;
+  font-size: 21px;
+  color: var(--ever);
+  border: 0;
+  border-bottom: 1px dashed rgba(23, 64, 44, 0.4);
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.dir-atelier .sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--ink);
+  padding: 14px 0 18px;
+}
+
+.dir-atelier .sheet-foot span {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pine);
+}
+
+.dir-atelier .sheet-foot b {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dir-atelier .rail {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  padding-top: 6px;
+}
+
+.dir-atelier .sealed {
+  position: relative;
+  border: 1px solid var(--gold);
+  outline: 1px solid rgba(176, 138, 74, 0.4);
+  outline-offset: 5px;
+  background: var(--paper);
+  padding: 26px 20px 22px;
+  text-align: center;
+}
+
+.dir-atelier .sealed .wax {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  background: radial-gradient(circle at 34% 28%, #BE444D, #7E1C24);
+  box-shadow: inset 0 0 0 2px rgba(247, 237, 219, 0.26), inset 0 0 0 6px rgba(0, 0, 0, 0.13);
+  display: grid;
+  place-items: center;
+  color: #F7EDDB;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 16px;
+  transform: rotate(-6deg);
+}
+
+.dir-atelier .sealed h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.dir-atelier .sealed p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 18px;
+  color: var(--pine);
+}
+
+.dir-atelier .rail .note {
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--pine);
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+/* Atelier Reveal Stage */
+.dir-atelier .stage {
+  padding: 34px 24px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.dir-atelier .context {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin: 0 0 30px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.dir-atelier .context .d {
+  width: 4px;
+  height: 4px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.dir-atelier .wrap {
+  position: relative;
+  width: 600px;
+  max-width: 100%;
+  min-height: 470px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dir-atelier .env {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 520px;
+  max-width: 100%;
+  height: 330px;
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  outline: 1px solid rgba(176, 138, 74, 0.4);
+  outline-offset: 6px;
+  transition: opacity 0.5s 0.25s, transform 0.6s cubic-bezier(0.3, 0.9, 0.2, 1);
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.dir-atelier .env:hover {
+  transform: translateY(-5px);
+}
+
+.dir-atelier .env .flap {
+  position: absolute;
+  top: 0;
+  left: -7px;
+  right: -7px;
+  height: 190px;
+  background: var(--tint);
+  border: 1px solid var(--gold);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dir-atelier .env .wax {
+  position: absolute;
+  top: 150px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-7deg);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #BE444D, #7E1C24);
+  color: #F7EDDB;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 23px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 2px rgba(247, 237, 219, 0.28), inset 0 0 0 8px rgba(0, 0, 0, 0.14), 0 3px 8px -3px rgba(27, 42, 34, 0.55);
+  z-index: 2;
+  transition: transform 0.5s, opacity 0.4s;
+}
+
+.dir-atelier .env .address {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 26px;
+  text-align: center;
+}
+
+.dir-atelier .env .address .to {
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin: 0 0 6px;
+}
+
+.dir-atelier .env .address .name {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 26px;
+  margin: 0;
+}
+
+.dir-atelier .env .address .note {
+  font-family: 'Caveat', cursive;
+  font-size: 17px;
+  color: var(--pine);
+  margin: 6px 0 0;
+}
+
+.dir-atelier .env.is-opening .flap {
+  transform: rotateX(180deg);
+}
+
+.dir-atelier .env.is-opening .wax {
+  transform: translateX(-50%) translateY(50px) rotate(24deg);
+  opacity: 0;
+}
+
+.dir-atelier .env.is-open {
+  opacity: 0;
+  transform: translateY(50px) scale(0.94);
+  pointer-events: none;
+}
+
+.dir-atelier .letter {
+  position: relative;
+  width: 600px;
+  max-width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  outline: 1px solid rgba(176, 138, 74, 0.4);
+  outline-offset: 6px;
+  padding: 34px 40px 26px;
+  opacity: 0;
+  transform: translateY(26px) scale(0.97);
+  transition: opacity 0.55s 0.1s, transform 0.6s cubic-bezier(0.3, 0.9, 0.2, 1) 0.1s;
+  pointer-events: none;
+}
+
+.dir-atelier .letter.is-in {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.dir-atelier .letter h1 {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 62px;
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-align: center;
+}
+
+.dir-atelier .sub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin: 12px 0 0;
+  flex-wrap: wrap;
+}
+
+.dir-atelier .sub .d {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--pine);
+  opacity: 0.55;
+}
+
+.dir-atelier .letter .rule {
+  height: 1px;
+  background: var(--line);
+  margin: 24px 0 6px;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.7s 0.35s cubic-bezier(0.3, 0.9, 0.2, 1);
+}
+
+.dir-atelier .letter.is-in .rule {
+  transform: scaleX(1);
+}
+
+.dir-atelier .wh {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line2);
+}
+
+.dir-atelier .wh:last-of-type {
+  border-bottom: 0;
+}
+
+.dir-atelier .wh .n {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.dir-atelier .wh .p {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.dir-atelier .foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+  flex-wrap: wrap;
+}
+
+.dir-atelier .foot .f {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pine);
+}
+
+.dir-atelier .foot .f b {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.dir-atelier .hide {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ever);
+  border: 0;
+  border-bottom: 1px solid var(--gold);
+  background: none;
+  padding: 0 0 3px 0;
+  cursor: pointer;
+}
+
+.dir-atelier .seal-prompt {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.dir-atelier .at-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 26px;
+  background: var(--ever);
+  color: var(--paper);
+  border: 0;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.dir-atelier .at-btn:hover:not(:disabled) {
+  background: #0F2F20;
+}
+
+.dir-atelier .at-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dir-atelier .at-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  background: var(--paper);
+  color: var(--ever);
+  border: 1px solid var(--gold);
+  font-family: 'Work Sans', sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.dir-atelier .at-btn-outline:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--ever);
+}
+
+.dir-atelier .at-btn-cran {
+  background: var(--cran);
+  color: var(--paper);
+}
+
+.dir-atelier .at-btn-cran:hover:not(:disabled) {
+  background: #7E1C24;
+}
+
+.dir-atelier .seal-prompt p {
+  margin: 14px 0 0;
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  color: var(--pine);
+}
+
+.dir-atelier .at-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 28px 32px;
+}
+
+.dir-atelier .at-card-framed {
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  outline: 1px solid rgba(176, 138, 74, 0.4);
+  outline-offset: 6px;
+  padding: 32px;
+}
+
+.dir-atelier .at-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: 'Work Sans', sans-serif;
+  font-size: 14px;
+  transition: border-color 0.18s, background 0.18s;
+}
+
+.dir-atelier .at-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: #FFFDF8;
+}
+
+.dir-atelier .at-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: 'Work Sans', sans-serif;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.dir-atelier .at-textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: #FFFDF8;
+}
+
+.dir-atelier .at-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin-bottom: 7px;
+}
+
+@media (max-width: 1180px) {
+  .dir-atelier .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dir-atelier .plate {
+    display: none;
+  }
+  .dir-atelier .wl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .dir-atelier .mast,
+  .dir-atelier .mast-compact {
+    padding: 0 20px;
+    gap: 16px;
+  }
+  .dir-atelier .nav {
+    display: none;
+  }
+  .dir-atelier .mobile-menu-btn {
+    display: grid;
+    place-items: center;
+  }
+  .dir-atelier .rule2 {
+    margin: 0 20px;
+  }
+  .dir-atelier .at-main {
+    padding: 28px 20px 88px;
+  }
+  .dir-atelier h1.at-h1 {
+    font-size: 38px;
+  }
+  .dir-atelier .lede h1 {
+    font-size: 34px;
+  }
+  .dir-atelier .row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .dir-atelier .state,
+  .dir-atelier .go {
+    display: none;
+  }
+  .dir-atelier .row h3 {
+    font-size: 21px;
+  }
+  .dir-atelier .sheet {
+    padding: 8px 18px 0 48px;
+  }
+  .dir-atelier .margin-line {
+    left: 32px;
+  }
+  .dir-atelier .wl-item h2 {
+    font-size: 20px;
+  }
+  .dir-atelier .letter {
+    padding: 26px 22px;
+  }
+  .dir-atelier .letter h1 {
+    font-size: 40px;
+  }
+  .dir-atelier .env {
+    height: 250px;
+  }
+  .dir-atelier .env .address .name {
+    font-size: 22px;
+  }
+}
