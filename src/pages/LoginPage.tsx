@@ -7,7 +7,7 @@ import { AlertCircle, Eye, EyeOff, KeyRound, Mail, Sparkles } from 'lucide-react
 import { useAuth } from '../app/providers/AuthProvider';
 import { useDirection } from '../app/providers/DirectionProvider';
 import { DirectionShell } from '../components/navigation/DirectionShell';
-import { authService } from '../services';
+import { authService, isRealBackendEnabled } from '../services';
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
@@ -236,28 +236,30 @@ export function LoginPage() {
             </form>
           )}
 
-          <div className="mt-6 pt-4 border-t border-current/15 space-y-3">
-            <div className="text-[11px] opacity-75 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Quick demo credentials:</span>
+          {!isRealBackendEnabled() && (
+            <div className="mt-6 pt-4 border-t border-current/15 space-y-3">
+              <div className="text-[11px] opacity-75 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Quick demo credentials:</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => fillDemo('ananya.iyer@gmail.com')}
+                  className="text-xs px-2.5 py-1 border border-current/25 hover:bg-current/5 cursor-pointer"
+                >
+                  Ananya Iyer (Organiser)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fillDemo('aman.gupta@gmail.com')}
+                  className="text-xs px-2.5 py-1 border border-current/25 hover:bg-current/5 cursor-pointer"
+                >
+                  Aman Gupta (Guest)
+                </button>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo('ananya.iyer@gmail.com')}
-                className="text-xs px-2.5 py-1 border border-current/25 hover:bg-current/5 cursor-pointer"
-              >
-                Ananya Iyer (Organiser)
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('aman.gupta@gmail.com')}
-                className="text-xs px-2.5 py-1 border border-current/25 hover:bg-current/5 cursor-pointer"
-              >
-                Aman Gupta (Guest)
-              </button>
-            </div>
-          </div>
+          )}
 
           <p className="text-center text-xs opacity-80 mt-5 mb-0">
             New to Secret Santa, Sorted?{' '}

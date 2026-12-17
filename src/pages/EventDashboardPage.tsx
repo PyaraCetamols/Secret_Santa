@@ -26,6 +26,7 @@ import { ErrorState, LoadingState, UnauthorizedState } from '../components/commo
 import {
   drawService,
   eventService,
+  isRealBackendEnabled,
   participantService,
   restrictionService,
 } from '../services';
@@ -794,7 +795,8 @@ export function EventDashboardPage() {
                     </button>
                   </div>
 
-                  {isOrganiser &&
+                  {!isRealBackendEnabled() &&
+                    isOrganiser &&
                     event.status !== 'DRAW_COMPLETED' &&
                     event.status !== 'EXCHANGE_COMPLETED' && (
                       <form onSubmit={(e) => void handleAddGuest(e)} className={cardCls}>

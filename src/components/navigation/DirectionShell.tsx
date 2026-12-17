@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, Gift, LogOut, Menu, Plus, UserCheck, X } from 'lucide-react';
 import { useDirection } from '../../app/providers/DirectionProvider';
 import { useAuth } from '../../app/providers/AuthProvider';
-import { notificationService } from '../../services';
+import { eventService, notificationService } from '../../services';
 import type { Notification } from '../../types';
 import { NotificationPopover } from '../notifications/NotificationPopover';
 import { DirectionSwitcher } from '../common/DirectionSwitcher';
@@ -31,6 +31,7 @@ export function DirectionShell({
   const location = useLocation();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [defaultEventId, setDefaultEventId] = useState<string | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -44,6 +45,7 @@ export function DirectionShell({
   useEffect(() => {
     if (!user) {
       setNotifications([]);
+      setDefaultEventId(null);
       return;
     }
     let mounted = true;
@@ -55,10 +57,23 @@ export function DirectionShell({
       .catch(() => {
         // ignore if unauthenticated
       });
+    eventService
+      .getEvents()
+      .then((list) => {
+        if (mounted) setDefaultEventId(list[0]?.id ?? null);
+      })
+      .catch(() => {
+        // ignore if unauthenticated
+      });
     return () => {
       mounted = false;
     };
   }, [user, location.pathname]);
+
+  const routeEventMatch = location.pathname.match(/^\/events\/([^/]+)/);
+  const activeEventId = routeEventMatch ? decodeURIComponent(routeEventMatch[1]) : defaultEventId;
+  const eventsNavPath = activeEventId ? `/events/${activeEventId}` : '/dashboard';
+  const wishlistsNavPath = activeEventId ? `/events/${activeEventId}/wishlist` : '/dashboard';
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -116,13 +131,13 @@ export function DirectionShell({
                   </Link>
                   <Link
                     className={activeNav === 'events' ? 'is-active' : ''}
-                    to="/events/evt-friends"
+                    to={eventsNavPath}
                   >
                     Commissions
                   </Link>
                   <Link
                     className={activeNav === 'wishlists' ? 'is-active' : ''}
-                    to="/events/evt-friends/wishlist"
+                    to={wishlistsNavPath}
                   >
                     Wishlists
                   </Link>
@@ -244,12 +259,12 @@ export function DirectionShell({
                 <Link className="text-xs uppercase tracking-[0.2em]" to="/dashboard">
                   Atelier
                 </Link>
-                <Link className="text-xs uppercase tracking-[0.2em]" to="/events/evt-friends">
+                <Link className="text-xs uppercase tracking-[0.2em]" to={eventsNavPath}>
                   Commissions
                 </Link>
                 <Link
                   className="text-xs uppercase tracking-[0.2em]"
-                  to="/events/evt-friends/wishlist"
+                  to={wishlistsNavPath}
                 >
                   Wishlists
                 </Link>
@@ -291,12 +306,12 @@ export function DirectionShell({
               <Link className={activeNav === 'dashboard' ? 'on' : ''} to="/dashboard">
                 Workshop
               </Link>
-              <Link className={activeNav === 'events' ? 'on' : ''} to="/events/evt-friends">
+              <Link className={activeNav === 'events' ? 'on' : ''} to={eventsNavPath}>
                 My events
               </Link>
               <Link
                 className={activeNav === 'wishlists' ? 'on' : ''}
-                to="/events/evt-friends/wishlist"
+                to={wishlistsNavPath}
               >
                 Wishlists
               </Link>
@@ -424,8 +439,8 @@ export function DirectionShell({
             aria-label="Mobile navigation"
           >
             <Link to="/dashboard">Workshop</Link>
-            <Link to="/events/evt-friends">My events</Link>
-            <Link to="/events/evt-friends/wishlist">Wishlists</Link>
+            <Link to={eventsNavPath}>My events</Link>
+            <Link to={wishlistsNavPath}>Wishlists</Link>
             <Link to="/create-event">Wrap a new event</Link>
             <Link to="/join">Join with a code</Link>
           </nav>
@@ -462,12 +477,12 @@ export function DirectionShell({
                 <Link className={activeNav === 'dashboard' ? 'on' : ''} to="/dashboard">
                   Home
                 </Link>
-                <Link className={activeNav === 'events' ? 'on' : ''} to="/events/evt-friends">
+                <Link className={activeNav === 'events' ? 'on' : ''} to={eventsNavPath}>
                   Events
                 </Link>
                 <Link
                   className={activeNav === 'wishlists' ? 'on' : ''}
-                  to="/events/evt-friends/wishlist"
+                  to={wishlistsNavPath}
                 >
                   Wishlists
                 </Link>
@@ -595,10 +610,10 @@ export function DirectionShell({
           <Link className="text-xs uppercase tracking-[0.2em]" to="/dashboard">
             Home
           </Link>
-          <Link className="text-xs uppercase tracking-[0.2em]" to="/events/evt-friends">
+          <Link className="text-xs uppercase tracking-[0.2em]" to={eventsNavPath}>
             Events
           </Link>
-          <Link className="text-xs uppercase tracking-[0.2em]" to="/events/evt-friends/wishlist">
+          <Link className="text-xs uppercase tracking-[0.2em]" to={wishlistsNavPath}>
             Wishlists
           </Link>
           <Link className="text-xs uppercase tracking-[0.2em]" to="/create-event">

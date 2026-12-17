@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Palette, RotateCcw, Users, X } from 'lucide-react';
 import { DIRECTIONS, useDirection } from '../../app/providers/DirectionProvider';
 import { useAuth } from '../../app/providers/AuthProvider';
+import { isRealBackendEnabled } from '../../services';
 
 export function DirectionSwitcher() {
   const { direction, setDirection } = useDirection();
@@ -124,15 +125,17 @@ export function DirectionSwitcher() {
             </div>
           )}
 
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void handleReset()}
-            className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded border border-current/25 text-[11px] font-semibold hover:bg-current/10 cursor-pointer disabled:opacity-50"
-          >
-            <RotateCcw className="w-3 h-3" />
-            Reset Demo Data
-          </button>
+          {!isRealBackendEnabled() && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleReset()}
+              className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded border border-current/25 text-[11px] font-semibold hover:bg-current/10 cursor-pointer disabled:opacity-50"
+            >
+              <RotateCcw className="w-3 h-3" />
+              Reset Demo Data
+            </button>
+          )}
         </div>
       )}
 

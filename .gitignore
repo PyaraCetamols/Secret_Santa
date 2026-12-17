@@ -37,3 +37,7 @@ Thumbs.db
 .cache/
 coverage/
 *.local
+
+# AWS Amplify Gen 2 generated outputs & local sandbox state
+.amplify/
+amplify_outputs.json
