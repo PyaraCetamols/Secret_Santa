@@ -107,8 +107,8 @@ class MockServerDatabase {
         // ignore storage errors
       }
     }
-    this.currentUserId = 'usr-ananya';
-    this.persistSessionUid(this.currentUserId);
+    this.currentUserId = null;
+    this.persistSessionUid(null);
   }
 
   private persistSessionUid(uid: string | null): void {

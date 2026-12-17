@@ -41,7 +41,7 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
   };
 
   return (
-    <main className="ws-main">
+    <main className="ws-main !pt-12 md:!pt-14">
       <section className="hero">
         <div>
           <h1 className="ws-h1">Evening, {firstName}</h1>

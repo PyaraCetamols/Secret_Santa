@@ -107,7 +107,7 @@ export function LoginPage() {
       : "font-['Fraunces'] text-4xl font-light";
 
   return (
-    <DirectionShell compact backTo="/dashboard" backLabel="Overview">
+    <DirectionShell compact backTo="/dashboard" backLabel="Overview" footerType="minimal">
       <main className="max-w-md mx-auto px-5 py-12 relative z-10">
         <div className={cardClass}>
           {direction === 'atelier' && <span className="seal" aria-hidden="true">SS</span>}
