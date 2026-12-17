@@ -9,6 +9,7 @@ import { WorkshopDashboard } from '../components/events/dashboard/WorkshopDashbo
 import { StorybookDashboard } from '../components/events/dashboard/StorybookDashboard';
 import { eventService, wishlistService } from '../services';
 import type { Event, Wishlist } from '../types';
+import { isEventRegistrationClosed } from '../utils/format';
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -62,8 +63,7 @@ export function DashboardPage() {
     );
   }
 
-  const invitePreviewEvent =
-    events.find((e) => e.status === 'REGISTRATION_OPEN') || events[0] || null;
+  const invitePreviewEvent = events.find((e) => !isEventRegistrationClosed(e)) || null;
 
   return (
     <DirectionShell activeNav="dashboard">

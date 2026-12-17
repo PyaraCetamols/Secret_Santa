@@ -260,19 +260,37 @@ class MockServerDatabase {
 
   // ---- EVENTS ----
 
+  private isRegistrationClosedForSharing(event: Event): boolean {
+    const exchangeTime = new Date(event.exchangeDate).getTime();
+    return (
+      event.status === 'DRAW_COMPLETED' ||
+      event.status === 'EXCHANGE_COMPLETED' ||
+      Boolean(event.registrationClosed) ||
+      (!Number.isNaN(exchangeTime) && Date.now() > exchangeTime)
+    );
+  }
+
+  private toPublicEvent(event: Event): Event {
+    const cloned = clone(event);
+    if (this.isRegistrationClosedForSharing(cloned)) {
+      cloned.inviteCode = undefined;
+    }
+    return cloned;
+  }
+
   public async getEvents(): Promise<Event[]> {
     await delay(220);
     const user = this.requireUser();
     const myEvents = this.events.filter((ev) =>
       Boolean(this.getActiveParticipant(ev.id, user.id))
     );
-    return clone(myEvents);
+    return myEvents.map((ev) => this.toPublicEvent(ev));
   }
 
   public async getEvent(eventId: string): Promise<Event> {
     await delay(180);
     const { event } = this.requireMember(eventId);
-    return clone(event);
+    return this.toPublicEvent(event);
   }
 
   public async createEvent(data: CreateEventData): Promise<Event> {
@@ -320,7 +338,7 @@ class MockServerDatabase {
       'Event created',
       `${user.name} created ${newEvent.name} (${status === 'DRAFT' ? 'Draft' : 'Registration Open'}).`
     );
-    return clone(newEvent);
+    return this.toPublicEvent(newEvent);
   }
 
   public async updateEvent(eventId: string, data: UpdateEventData): Promise<Event> {
@@ -328,6 +346,13 @@ class MockServerDatabase {
     const { user, event, participant } = this.requireMember(eventId);
     if (participant.role !== 'ORGANISER' || event.organiserId !== user.id) {
       throw new Error('Only the event organiser can update event settings.');
+    }
+
+    if (
+      (event.status === 'DRAW_COMPLETED' || event.status === 'EXCHANGE_COMPLETED') &&
+      data.registrationClosed === false
+    ) {
+      throw new Error('Registration cannot be reopened after the draw has completed.');
     }
 
     const prevStatus = event.status;
@@ -352,7 +377,7 @@ class MockServerDatabase {
       this.addActivity(eventId, 'EVENT_UPDATED', 'Settings updated', `${user.name} updated the event details.`);
     }
 
-    return clone(event);
+    return this.toPublicEvent(event);
   }
 
   public async previewInvite(inviteCode: string): Promise<EventInvitePreview> {
@@ -369,7 +394,7 @@ class MockServerDatabase {
     const isExpired =
       event.status === 'EXCHANGE_COMPLETED' ||
       event.id === 'evt-expired' ||
-      deadlinePassed;
+      (event.status !== 'DRAW_COMPLETED' && deadlinePassed);
 
     return {
       eventId: event.id,
@@ -386,7 +411,7 @@ class MockServerDatabase {
       status: event.status,
       registrationClosed: event.registrationClosed,
       participantCount: event.participantCount,
-      inviteCode: event.inviteCode || code,
+      inviteCode: this.isRegistrationClosedForSharing(event) ? '' : event.inviteCode || code,
       alreadyJoined,
       isExpired,
       drawCompleted: event.status === 'DRAW_COMPLETED' || event.status === 'EXCHANGE_COMPLETED',
@@ -401,11 +426,18 @@ class MockServerDatabase {
     if (!event) {
       throw new Error('That code does not match this invitation.');
     }
+    const exchangeTime = new Date(event.exchangeDate).getTime();
+    const exchangePassed = !Number.isNaN(exchangeTime) && Date.now() > exchangeTime;
     if (event.status === 'EXCHANGE_COMPLETED' || event.id === 'evt-expired') {
       throw new Error('This invitation has expired.');
     }
     if (event.status === 'DRAW_COMPLETED') {
-      throw new Error('The draw has already been completed for this event.');
+      throw new Error(
+        'The Secret Santa draw has already been completed. Registration for this event is now closed.'
+      );
+    }
+    if (exchangePassed) {
+      throw new Error('Registration for this event is closed. New participants can no longer join.');
     }
     if (event.registrationClosed) {
       throw new Error('Registration is currently closed for this event.');
@@ -449,7 +481,7 @@ class MockServerDatabase {
       });
     }
 
-    return clone(event);
+    return this.toPublicEvent(event);
   }
 
   public async getActivityLog(eventId: string): Promise<ActivityItem[]> {
@@ -478,8 +510,8 @@ class MockServerDatabase {
     if (participant.role !== 'ORGANISER' || event.organiserId !== user.id) {
       throw new Error('Only the organiser can add guests.');
     }
-    if (event.status === 'DRAW_COMPLETED' || event.status === 'EXCHANGE_COMPLETED') {
-      throw new Error('Cannot add new participants after the draw has completed.');
+    if (this.isRegistrationClosedForSharing(event)) {
+      throw new Error('Registration for this event is closed. New participants can no longer join.');
     }
     const cleanName = name.trim();
     if (!cleanName) {
@@ -969,6 +1001,7 @@ class MockServerDatabase {
     this.privateAssignments.set(eventId, solved.assignments);
     this.updatedFlags.set(eventId, new Set());
     event.status = 'DRAW_COMPLETED';
+    event.registrationClosed = true;
     event.drawVersion = (event.drawVersion || 0) + 1;
 
     this.addActivity(

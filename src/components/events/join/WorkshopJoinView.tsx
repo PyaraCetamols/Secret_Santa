@@ -6,6 +6,7 @@ import {
   formatBudgetRange,
   formatEventStatusLabel,
   formatShortDate,
+  isEventRegistrationClosed,
 } from '../../../utils/format';
 
 interface JoinViewProps {
@@ -17,6 +18,7 @@ interface JoinViewProps {
   joinedSuccess: boolean;
   joinError: string | null;
   onCodeChange: (chars: string[]) => void;
+  onResetCode: () => void;
   onJoin: () => Promise<void>;
 }
 
@@ -38,6 +40,7 @@ export function WorkshopJoinView({
   joinedSuccess,
   joinError,
   onCodeChange,
+  onResetCode,
   onJoin,
 }: JoinViewProps) {
   const navigate = useNavigate();
@@ -105,6 +108,11 @@ export function WorkshopJoinView({
   };
 
   const currentCode = codeChars.join('');
+  const registrationLocked = Boolean(
+    preview &&
+      !preview.alreadyJoined &&
+      (preview.isExpired || preview.drawCompleted || isEventRegistrationClosed(preview))
+  );
 
   return (
     <main className="ws-main flex flex-col items-center">
@@ -203,66 +211,92 @@ export function WorkshopJoinView({
             )}
 
             <div className="mt-5">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11.5px] font-extrabold text-[#4E5B50]">
-                  Invitation code
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowHelp((v) => !v)}
-                  className="text-[11px] font-extrabold text-[#D72C3F] underline bg-transparent border-0 cursor-pointer"
-                >
-                  Where do I find this?
-                </button>
-              </div>
+              {!registrationLocked && (
+                <>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[11.5px] font-extrabold text-[#4E5B50]">
+                      Invitation code
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowHelp((v) => !v)}
+                      className="text-[11px] font-extrabold text-[#D72C3F] underline bg-transparent border-0 cursor-pointer"
+                    >
+                      Where do I find this?
+                    </button>
+                  </div>
 
-              {showHelp && (
-                <p className="text-xs font-bold text-[#4E5B50] bg-[#FFFDF7] border-2 border-[#17261E]/20 rounded-lg p-2.5 mb-2.5">
-                  Ask your event organiser for the 6-character code. Try demo codes{' '}
-                  <button
-                    type="button"
-                    className="underline text-[#D72C3F] cursor-pointer"
-                    onClick={() => onCodeChange('WINTER'.split(''))}
-                  >
-                    WINTER
-                  </button>{' '}
-                  or{' '}
-                  <button
-                    type="button"
-                    className="underline text-[#D72C3F] cursor-pointer"
-                    onClick={() => onCodeChange('8K4P2M'.split(''))}
-                  >
-                    8K4P2M
-                  </button>
-                  .
-                </p>
+                  {showHelp && (
+                    <p className="text-xs font-bold text-[#4E5B50] bg-[#FFFDF7] border-2 border-[#17261E]/20 rounded-lg p-2.5 mb-2.5">
+                      Ask your event organiser for the 6-character code. Try demo codes{' '}
+                      <button
+                        type="button"
+                        className="underline text-[#D72C3F] cursor-pointer"
+                        onClick={() => onCodeChange('WINTER'.split(''))}
+                      >
+                        WINTER
+                      </button>{' '}
+                      or{' '}
+                      <button
+                        type="button"
+                        className="underline text-[#D72C3F] cursor-pointer"
+                        onClick={() => onCodeChange('8K4P2M'.split(''))}
+                      >
+                        8K4P2M
+                      </button>
+                      .
+                    </p>
+                  )}
+
+                  <div className={`boxes ${joinError || previewError ? 'bad' : ''}`}>
+                    {codeChars.map((ch, idx) => (
+                      <input
+                        key={idx}
+                        ref={(el) => {
+                          inputRefs.current[idx] = el;
+                        }}
+                        aria-label={`Code character ${idx + 1}`}
+                        maxLength={6}
+                        value={ch}
+                        onChange={(e) => handleBoxInput(idx, e.target.value)}
+                        onKeyDown={(e) => handleBoxKeyDown(idx, e)}
+                      />
+                    ))}
+                  </div>
+                </>
               )}
 
-              <div className={`boxes ${joinError || previewError ? 'bad' : ''}`}>
-                {codeChars.map((ch, idx) => (
-                  <input
-                    key={idx}
-                    ref={(el) => {
-                      inputRefs.current[idx] = el;
-                    }}
-                    aria-label={`Code character ${idx + 1}`}
-                    maxLength={6}
-                    value={ch}
-                    onChange={(e) => handleBoxInput(idx, e.target.value)}
-                    onKeyDown={(e) => handleBoxKeyDown(idx, e)}
-                  />
-                ))}
-              </div>
-
               {(joinError || previewError) && (
-                <p className="flex items-center gap-1.5 mt-2.5 text-xs font-extrabold text-[#D72C3F] m-0">
+                <p
+                  role="alert"
+                  className="flex items-center gap-2 mt-2.5 p-3 rounded-xl bg-[#D72C3F]/10 border-2 border-[#D72C3F]/35 text-xs font-extrabold text-[#D72C3F] m-0"
+                >
                   <AlertCircle className="w-4 h-4 shrink-0" />
-                  {joinError || previewError}
+                  <span>{joinError || previewError}</span>
                 </p>
               )}
             </div>
 
-            {!user ? (
+            {preview?.alreadyJoined ? (
+              <div className="mt-5 space-y-2.5">
+                <button
+                  type="button"
+                  className="btn btn-cran w-full"
+                  onClick={() => navigate(`/events/${preview.eventId}`)}
+                >
+                  You&apos;re already in · Open event
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            ) : registrationLocked ? (
+              <button
+                type="button"
+                className="btn btn-cream w-full mt-4"
+                onClick={onResetCode}
+              >
+                Try a different invitation code
+              </button>
+            ) : !user ? (
               <div className="mt-5 p-4 rounded-xl bg-[#FBF1DC] border-2 border-[#17261E] text-center space-y-3">
                 <p className="text-xs font-extrabold text-[#17261E] m-0">
                   Sign in or create an account to accept this invitation.
@@ -282,22 +316,11 @@ export function WorkshopJoinView({
                   </Link>
                 </div>
               </div>
-            ) : preview?.alreadyJoined ? (
-              <div className="mt-5 space-y-2.5">
-                <button
-                  type="button"
-                  className="btn btn-cran w-full"
-                  onClick={() => navigate(`/events/${preview.eventId}`)}
-                >
-                  You&apos;re already in · Open event
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
             ) : (
               <>
                 <button
                   type="button"
-                  disabled={joining || currentCode.length < 6 || Boolean(preview?.isExpired)}
+                  disabled={joining || currentCode.length < 6}
                   className="btn btn-cran w-full mt-4"
                   onClick={() => void onJoin()}
                 >

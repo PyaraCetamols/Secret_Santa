@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../app/providers/AuthProvider';
 import { useDirection } from '../app/providers/DirectionProvider';
 import { DirectionShell } from '../components/navigation/DirectionShell';
@@ -14,8 +14,27 @@ function toCodeArray(raw?: string): string[] {
   return Array.from({ length: 6 }, (_, i) => clean[i] || '');
 }
 
+function getClosedRegistrationMessage(preview: EventInvitePreview): string | null {
+  if (preview.alreadyJoined) return null;
+  if (
+    preview.status === 'DRAW_COMPLETED' ||
+    (preview.drawCompleted && preview.status !== 'EXCHANGE_COMPLETED')
+  ) {
+    return 'The Secret Santa draw has already been completed. Registration for this event is now closed.';
+  }
+  const exchangeTime = new Date(preview.exchangeDate).getTime();
+  if (preview.isExpired) {
+    return 'This invitation has expired.';
+  }
+  if (preview.registrationClosed || (!Number.isNaN(exchangeTime) && Date.now() > exchangeTime)) {
+    return 'Registration for this event is closed. New participants can no longer join.';
+  }
+  return null;
+}
+
 export function JoinEventPage() {
   const { inviteCode } = useParams<{ inviteCode?: string }>();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { direction } = useDirection();
 
@@ -47,11 +66,7 @@ export function JoinEventPage() {
       .then((res) => {
         if (!active) return;
         setPreview(res);
-        if (res.isExpired) {
-          setPreviewError('This invitation has expired.');
-        } else {
-          setPreviewError(null);
-        }
+        setPreviewError(getClosedRegistrationMessage(res));
       })
       .catch((err) => {
         if (!active) return;
@@ -66,6 +81,10 @@ export function JoinEventPage() {
   }, [code, user?.id]);
 
   const handleJoin = async () => {
+    if (preview && getClosedRegistrationMessage(preview)) {
+      setPreviewError(getClosedRegistrationMessage(preview));
+      return;
+    }
     setJoining(true);
     setJoinError(null);
     try {
@@ -75,6 +94,16 @@ export function JoinEventPage() {
       setJoinError(err instanceof Error ? err.message : 'Unable to join this event.');
     } finally {
       setJoining(false);
+    }
+  };
+
+  const handleResetCode = () => {
+    setCodeChars(toCodeArray(''));
+    setPreview(null);
+    setPreviewError(null);
+    setJoinError(null);
+    if (inviteCode) {
+      navigate('/join', { replace: true });
     }
   };
 
@@ -90,6 +119,7 @@ export function JoinEventPage() {
           joinedSuccess={joinedSuccess}
           joinError={joinError}
           onCodeChange={setCodeChars}
+          onResetCode={handleResetCode}
           onJoin={handleJoin}
         />
       ) : direction === 'atelier' ? (
@@ -102,6 +132,7 @@ export function JoinEventPage() {
           joinedSuccess={joinedSuccess}
           joinError={joinError}
           onCodeChange={setCodeChars}
+          onResetCode={handleResetCode}
           onJoin={handleJoin}
         />
       ) : (
@@ -114,6 +145,7 @@ export function JoinEventPage() {
           joinedSuccess={joinedSuccess}
           joinError={joinError}
           onCodeChange={setCodeChars}
+          onResetCode={handleResetCode}
           onJoin={handleJoin}
         />
       )}
