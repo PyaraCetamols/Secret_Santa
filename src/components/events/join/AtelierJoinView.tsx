@@ -42,6 +42,11 @@ export function AtelierJoinView({
             SS
           </span>
           <p className="k text-center">Invitation</p>
+          <img
+            src="/assets/invite-envelope.svg"
+            alt="Illustrated invitation envelope with evergreen wax seal"
+            className="w-24 sm:w-28 h-auto mx-auto mb-3 block select-none pointer-events-none"
+          />
 
           {joinedSuccess && preview ? (
             <div className="text-center py-6 space-y-4">
