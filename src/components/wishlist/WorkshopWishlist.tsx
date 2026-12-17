@@ -29,6 +29,7 @@ import {
 interface SortableCardProps {
   item: WishlistItem;
   currency: string;
+  readOnly: boolean;
   onEdit: (id: string, input: WishlistItemInput) => Promise<void>;
   onDelete: (item: WishlistItem) => Promise<void>;
   onPriority: (item: WishlistItem, stars: number) => Promise<void>;
@@ -37,12 +38,14 @@ interface SortableCardProps {
 function SortableWishCard({
   item,
   currency,
+  readOnly,
   onEdit,
   onDelete,
   onPriority,
 }: SortableCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
+    disabled: readOnly,
   });
 
   const [editing, setEditing] = useState(false);
@@ -80,37 +83,44 @@ function SortableWishCard({
       className={`pin-card ${isDragging ? 'is-dragging' : ''}`}
     >
       <div className="ctop">
-        <button
-          type="button"
-          className="grip"
-          aria-label={`Reorder ${item.name}`}
-          {...attributes}
-          {...listeners}
-        >
-          <GripVertical className="w-4 h-4" />
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            className="grip"
+            aria-label={`Reorder ${item.name}`}
+            {...attributes}
+            {...listeners}
+          >
+            <GripVertical className="w-4 h-4" />
+          </button>
+        )}
         <div className="stars-row" aria-label={`Priority ${stars} of 3`}>
           {[1, 2, 3].map((s) => (
             <button
               key={s}
               type="button"
+              disabled={readOnly}
               aria-label={`priority ${s}`}
-              className={`star ${s <= stars ? 'on' : ''}`}
-              onClick={() => void onPriority(item, s)}
+              className={`star ${s <= stars ? 'on' : ''} ${readOnly ? '!cursor-default' : ''}`}
+              onClick={() => {
+                if (!readOnly) void onPriority(item, s);
+              }}
             />
           ))}
         </div>
-        <button
-          type="button"
-          aria-label={`Remove ${item.name}`}
-          className="pin-x"
-          onClick={() => void onDelete(item)}
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            aria-label={`Remove ${item.name}`}
+            className="pin-x"
+            onClick={() => void onDelete(item)}
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
 
-      {!editing ? (
+      {readOnly || !editing ? (
         <div>
           <h3>{item.name}</h3>
           <p className="note">{item.description || 'No extra notes yet.'}</p>
@@ -131,19 +141,21 @@ function SortableWishCard({
                 ? formatMoney(item.estimatedPrice, currency)
                 : 'Any'}
             </span>
-            <button
-              type="button"
-              className="edit-link"
-              onClick={() => {
-                setName(item.name);
-                setDescription(item.description || '');
-                setProductUrl(item.productUrl || '');
-                setPrice(item.estimatedPrice !== undefined ? String(item.estimatedPrice) : '');
-                setEditing(true);
-              }}
-            >
-              Edit
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                className="edit-link"
+                onClick={() => {
+                  setName(item.name);
+                  setDescription(item.description || '');
+                  setProductUrl(item.productUrl || '');
+                  setPrice(item.estimatedPrice !== undefined ? String(item.estimatedPrice) : '');
+                  setEditing(true);
+                }}
+              >
+                Edit
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -204,6 +216,7 @@ interface WorkshopWishlistProps {
   event: Event;
   items: WishlistItem[];
   saving: boolean;
+  readOnly?: boolean;
   onAdd: (input: WishlistItemInput) => Promise<void>;
   onUpdate: (itemId: string, input: WishlistItemInput) => Promise<void>;
   onDelete: (item: WishlistItem) => Promise<void>;
@@ -216,6 +229,7 @@ export function WorkshopWishlist({
   event,
   items,
   saving,
+  readOnly = false,
   onAdd,
   onUpdate,
   onDelete,
@@ -281,14 +295,16 @@ export function WorkshopWishlist({
             Kept until {formatShortDate(event.registrationDeadline)} · seen only by the person gifting you
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-cran self-start md:self-auto"
-          onClick={() => setAdding(true)}
-        >
-          <Plus className="w-4 h-4" />
-          Add gift idea
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            className="btn btn-cran self-start md:self-auto"
+            onClick={() => setAdding(true)}
+          >
+            <Plus className="w-4 h-4" />
+            Add gift idea
+          </button>
+        )}
       </div>
 
       <div className="ws-board">
@@ -300,19 +316,27 @@ export function WorkshopWishlist({
                   key={item.id}
                   item={item}
                   currency={event.currency}
+                  readOnly={readOnly}
                   onEdit={onUpdate}
                   onDelete={onDelete}
                   onPriority={onChangePriority}
                 />
               ))}
 
-              <div
-                className="addcard"
-                onClick={() => {
-                  if (!adding) setAdding(true);
-                }}
-                role="button"
-                tabIndex={0}
+              {readOnly && items.length === 0 && (
+                <p className="col-span-full py-6 text-center text-sm font-semibold text-[#FFFDF7]/75">
+                  No gifts were pinned to this board before the exchange date.
+                </p>
+              )}
+
+              {!readOnly && (
+                <div
+                  className="addcard"
+                  onClick={() => {
+                    if (!adding) setAdding(true);
+                  }}
+                  role="button"
+                  tabIndex={0}
                 onKeyDown={(e) => {
                   if ((e.key === 'Enter' || e.key === ' ') && !adding) {
                     e.preventDefault();
@@ -389,6 +413,7 @@ export function WorkshopWishlist({
                   </div>
                 )}
               </div>
+              )}
             </div>
           </SortableContext>
         </DndContext>
@@ -398,7 +423,11 @@ export function WorkshopWishlist({
             <b>{items.length}</b> {items.length === 1 ? 'gift' : 'gifts'} · estimated total{' '}
             <b>{formatMoney(totalSum, event.currency)}</b>
           </p>
-          <p>Drag a card to reorder. Star it to set priority.</p>
+          <p>
+            {readOnly
+              ? 'Wishlist locked — exchange date has passed.'
+              : 'Drag a card to reorder. Star it to set priority.'}
+          </p>
         </div>
       </div>
     </main>

@@ -301,4 +301,98 @@ describe('SecretSanta API handler & privacy/security invariants', () => {
       expect((assignRes.data as MyAssignment).drawVersion).toBe(1);
     }
   });
+
+  it('locks wishlist mutations per event once exchangeDate has passed while keeping viewing and future events active', async () => {
+    const repo = new InMemorySecretSantaRepository();
+    const service = new SecretSantaBackendService(repo);
+    const handler = createApiHandler(service);
+
+    const pastDeadline = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+    const pastExchange = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const futureExchange = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    const createPast = await invoke(handler, 'POST', '/events', ANANYA, {
+      name: 'Past Exchange',
+      exchangeDate: futureExchange,
+      registrationDeadline: pastDeadline,
+      budget: 50,
+      currency: 'USD',
+    });
+    expect(createPast.status).toBe(201);
+    const pastEvent = createPast.data as EventRecord;
+
+    const addBeforeDeadline = await invoke(
+      handler,
+      'POST',
+      `/events/${pastEvent.id}/wishlist/items`,
+      ANANYA,
+      { name: 'Linen Apron', priority: 'MEDIUM' }
+    );
+    expect(addBeforeDeadline.status).toBe(201);
+    const existingItem = addBeforeDeadline.data as { id: string };
+
+    // Simulate the event exchangeDate passing
+    const updatePast = await invoke(handler, 'PATCH', `/events/${pastEvent.id}`, ANANYA, {
+      exchangeDate: pastExchange,
+    });
+    expect(updatePast.status).toBe(200);
+
+    const createFuture = await invoke(handler, 'POST', '/events', ANANYA, {
+      name: 'Future Exchange',
+      exchangeDate: futureExchange,
+      registrationDeadline: futureExchange,
+      budget: 50,
+      currency: 'USD',
+    });
+    expect(createFuture.status).toBe(201);
+    const futureEvent = createFuture.data as EventRecord;
+
+    // Viewing past event wishlist still succeeds
+    const viewPast = await invoke(handler, 'GET', `/events/${pastEvent.id}/wishlist/me`, ANANYA);
+    expect(viewPast.status).toBe(200);
+    expect((viewPast.data as WishlistRecord).items).toHaveLength(1);
+
+    // Mutating past event wishlist is rejected
+    const addPast = await invoke(handler, 'POST', `/events/${pastEvent.id}/wishlist/items`, ANANYA, {
+      name: 'Blocked Gift',
+      priority: 'HIGH',
+    });
+    expect(addPast.status).toBe(409);
+
+    const patchPast = await invoke(
+      handler,
+      'PATCH',
+      `/events/${pastEvent.id}/wishlist/items/${existingItem.id}`,
+      ANANYA,
+      { name: 'Updated Apron' }
+    );
+    expect(patchPast.status).toBe(409);
+
+    const deletePast = await invoke(
+      handler,
+      'DELETE',
+      `/events/${pastEvent.id}/wishlist/items/${existingItem.id}`,
+      ANANYA
+    );
+    expect(deletePast.status).toBe(409);
+
+    const reorderPast = await invoke(
+      handler,
+      'PUT',
+      `/events/${pastEvent.id}/wishlist/reorder`,
+      ANANYA,
+      { orderedIds: [existingItem.id] }
+    );
+    expect(reorderPast.status).toBe(409);
+
+    // Future event wishlist remains editable for the same user
+    const addFuture = await invoke(
+      handler,
+      'POST',
+      `/events/${futureEvent.id}/wishlist/items`,
+      ANANYA,
+      { name: 'Wool Scarf', priority: 'HIGH' }
+    );
+    expect(addFuture.status).toBe(201);
+  });
 });

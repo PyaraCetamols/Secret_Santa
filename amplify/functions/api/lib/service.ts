@@ -765,6 +765,17 @@ export class SecretSantaBackendService {
     };
   }
 
+  private assertWishlistEditable(event: EventRecord): void {
+    const exchangeTime = new Date(event.exchangeDate).getTime();
+    if (!Number.isNaN(exchangeTime) && Date.now() > exchangeTime) {
+      throw new AppError(
+        409,
+        'WISHLIST_LOCKED',
+        'The exchange date for this event has passed. This wishlist is now read-only.'
+      );
+    }
+  }
+
   public async getMyWishlist(caller: CallerIdentity, eventId: string): Promise<WishlistRecord> {
     const { participant } = await this.requireMember(caller, eventId);
     return this.ensureWishlist(eventId, caller.userId, participant.name);
@@ -775,7 +786,8 @@ export class SecretSantaBackendService {
     eventId: string,
     data: WishlistItemInput
   ): Promise<WishlistItem> {
-    const { participant } = await this.requireMember(caller, eventId);
+    const { event, participant } = await this.requireMember(caller, eventId);
+    this.assertWishlistEditable(event);
     const name = data.name?.trim();
     if (!name) {
       throw new AppError(400, 'INVALID_INPUT', 'Wishlist item name is required.');
@@ -824,7 +836,8 @@ export class SecretSantaBackendService {
     itemId: string,
     data: WishlistItemInput
   ): Promise<WishlistItem> {
-    const { participant } = await this.requireMember(caller, eventId);
+    const { event, participant } = await this.requireMember(caller, eventId);
+    this.assertWishlistEditable(event);
     const name = data.name?.trim();
     if (!name) {
       throw new AppError(400, 'INVALID_INPUT', 'Wishlist item name is required.');
@@ -871,7 +884,8 @@ export class SecretSantaBackendService {
     eventId: string,
     itemId: string
   ): Promise<void> {
-    const { participant } = await this.requireMember(caller, eventId);
+    const { event, participant } = await this.requireMember(caller, eventId);
+    this.assertWishlistEditable(event);
     const wl = await this.ensureWishlist(eventId, caller.userId, participant.name);
     const remaining = wl.items.filter((i) => i.id !== itemId);
     if (remaining.length === wl.items.length) {
@@ -891,7 +905,8 @@ export class SecretSantaBackendService {
     eventId: string,
     orderedItemIds: string[]
   ): Promise<WishlistRecord> {
-    const { participant } = await this.requireMember(caller, eventId);
+    const { event, participant } = await this.requireMember(caller, eventId);
+    this.assertWishlistEditable(event);
     const wl = await this.ensureWishlist(eventId, caller.userId, participant.name);
     const byId = new Map(wl.items.map((i) => [i.id, i]));
     const reordered: WishlistItem[] = [];
