@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Palette, RotateCcw, Users, X } from 'lucide-react';
 import { DIRECTIONS, useDirection } from '../../app/providers/DirectionProvider';
 import { useAuth } from '../../app/providers/AuthProvider';
@@ -8,6 +8,33 @@ export function DirectionSwitcher() {
   const { user, demoUsers, switchDemoUser, resetDemo } = useAuth();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
 
   const handleReset = async () => {
     setBusy(true);
@@ -52,7 +79,10 @@ export function DirectionSwitcher() {
       : 'hover:bg-white/10 text-[#F4E7CF]';
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
+    <div
+      ref={containerRef}
+      className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2"
+    >
       {open && (
         <div
           className={`w-72 rounded-xl p-3.5 text-xs ${surfaceStyle}`}
@@ -102,7 +132,7 @@ export function DirectionSwitcher() {
                 <Users className="w-3 h-3" />
                 Switch Demo Account
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid !grid-cols-2 !gap-1.5">
                 {demoUsers.slice(0, 4).map((du) => {
                   const isCurrent = user?.id === du.id;
                   return (
@@ -111,7 +141,7 @@ export function DirectionSwitcher() {
                       type="button"
                       disabled={busy || isCurrent}
                       onClick={() => void handleSwitchUser(du.id)}
-                      className={`px-2 py-1.5 rounded text-left text-[11px] truncate border border-current/20 cursor-pointer disabled:opacity-50 ${
+                      className={`min-w-0 w-full px-2 py-1.5 rounded text-left text-[11px] truncate border border-current/20 cursor-pointer disabled:opacity-50 ${
                         isCurrent ? 'font-bold underline' : 'hover:bg-current/5'
                       }`}
                       title={`${du.name} (${du.email})`}

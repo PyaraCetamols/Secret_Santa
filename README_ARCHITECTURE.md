@@ -44,12 +44,13 @@ src/
 │   ├── providers/               # AuthProvider and theme/direction context
 │   └── router.tsx               # Route definitions & RequireAuth guard
 ├── components/
-│   ├── common/                  # Shared UI primitives & StateViews (Loading/Error)
-│   ├── events/                  # Event cards, forms, and tabs
-│   ├── navigation/              # DirectionShell & navigation chrome
+│   ├── common/                  # DirectionSwitcher, SiteFooters, StateViews (Loading/Error)
+│   ├── events/                  # Event cards, dashboards, and join views
+│   ├── landing/                 # AtelierLanding, WorkshopLanding, StorybookLanding
+│   ├── navigation/              # DirectionShell (headers, clickable logo, popovers, footers)
 │   ├── notifications/           # Notification popover & items
 │   ├── reveal/                  # Theme-specific reveal animations
-│   └── wishlist/                # Drag-and-drop wishlist items & modals
+│   └── wishlist/                # Drag-and-drop wishlist items & forms
 ├── hooks/
 │   └── useCountdown.ts          # Live countdown timer hook
 ├── mocks/
@@ -57,6 +58,7 @@ src/
 │   ├── mockSeed.ts              # Demo users, events, wishlists, invites
 │   └── mockServerDb.ts          # In-memory simulated backend & state transitions
 ├── pages/
+│   ├── LandingPage.tsx
 │   ├── LoginPage.tsx
 │   ├── SignupPage.tsx
 │   ├── DashboardPage.tsx
@@ -86,7 +88,7 @@ src/
 ### Routes (`src/app/router.tsx`)
 | Route | Page Component | Auth Required | Purpose |
 | --- | --- | --- | --- |
-| `/` | Redirect | No | Redirects to `/dashboard` |
+| `/` | `HomeRoute` (`LandingPage`) | No | Public 3-theme landing page when signed out; redirects to `/dashboard` when signed in |
 | `/login` | `LoginPage` | No | Email/password login, forgot password, `?redirect=` preservation |
 | `/signup` | `SignupPage` | No | Registration with password validation & redirect handling |
 | `/dashboard` | `DashboardPage` | Yes | User's created/joined events, countdowns, notifications |

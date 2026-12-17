@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, Gift, LogOut, Menu, Plus, UserCheck, X } from 'lucide-react';
 import { useDirection } from '../../app/providers/DirectionProvider';
 import { useAuth } from '../../app/providers/AuthProvider';
-import { notificationService } from '../../services';
+import { eventService, notificationService } from '../../services';
 import type { Notification } from '../../types';
 import { NotificationPopover } from '../notifications/NotificationPopover';
 import { DirectionSwitcher } from '../common/DirectionSwitcher';
+import { CompactFooter, FullFooter, MinimalFooter } from '../common/SiteFooters';
 
 interface DirectionShellProps {
   children: React.ReactNode;
@@ -15,6 +16,7 @@ interface DirectionShellProps {
   backTo?: string;
   backLabel?: string;
   revealBg?: boolean;
+  footerType?: 'full' | 'minimal' | 'compact' | 'none';
 }
 
 export function DirectionShell({
@@ -24,6 +26,7 @@ export function DirectionShell({
   backTo = '/dashboard',
   backLabel,
   revealBg = false,
+  footerType = 'compact',
 }: DirectionShellProps) {
   const { direction } = useDirection();
   const { user, logout } = useAuth();
@@ -31,9 +34,11 @@ export function DirectionShell({
   const location = useLocation();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [fallbackEventId, setFallbackEventId] = useState<string | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const popoverGroupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setNotifOpen(false);
@@ -42,8 +47,37 @@ export function DirectionShell({
   }, [location.pathname]);
 
   useEffect(() => {
+    if (!notifOpen && !accountOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        popoverGroupRef.current &&
+        !popoverGroupRef.current.contains(event.target as Node)
+      ) {
+        setNotifOpen(false);
+        setAccountOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setNotifOpen(false);
+        setAccountOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [notifOpen, accountOpen]);
+
+  useEffect(() => {
     if (!user) {
       setNotifications([]);
+      setFallbackEventId(null);
       return;
     }
     let mounted = true;
@@ -55,10 +89,25 @@ export function DirectionShell({
       .catch(() => {
         // ignore if unauthenticated
       });
+    eventService
+      .getEvents()
+      .then((evList) => {
+        if (mounted) {
+          setFallbackEventId(evList[0]?.id ?? null);
+        }
+      })
+      .catch(() => {
+        if (mounted) setFallbackEventId(null);
+      });
     return () => {
       mounted = false;
     };
   }, [user, location.pathname]);
+
+  const routeEventMatch = location.pathname.match(/^\/events\/([^/]+)/);
+  const activeEventId = routeEventMatch?.[1] || fallbackEventId;
+  const defaultEventPath = activeEventId ? `/events/${activeEventId}` : '/dashboard';
+  const defaultWishlistPath = activeEventId ? `/events/${activeEventId}/wishlist` : '/dashboard';
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -79,15 +128,34 @@ export function DirectionShell({
 
   const firstName = user?.name.split(' ')[0] || 'Guest';
 
+  const renderFooter = () => {
+    if (footerType === 'full') return <FullFooter />;
+    if (footerType === 'minimal') return <MinimalFooter />;
+    if (footerType === 'compact') return <CompactFooter />;
+    return null;
+  };
+
+  const handleLogoKeyDown = (e: React.KeyboardEvent<HTMLAnchorElement>) => {
+    if (e.key === ' ') {
+      e.preventDefault();
+      navigate('/');
+    }
+  };
+
   // ---- DIRECTION A: THE GIFT ATELIER ----
   if (direction === 'atelier') {
     const resolvedBackLabel = backLabel || 'Back to the atelier';
     return (
-      <div className="dir-atelier">
+      <div className="dir-atelier flex flex-col">
         <div className="grain" aria-hidden="true" />
         {compact ? (
           <header className="mast-compact">
-            <Link className="mark" to={user ? '/dashboard' : '/login'}>
+            <Link
+              className="mark"
+              to="/"
+              aria-label="Go to home"
+              onKeyDown={handleLogoKeyDown}
+            >
               <span className="crest">S</span>
               <span className="wordmark">
                 Secret Santa
@@ -101,7 +169,12 @@ export function DirectionShell({
         ) : (
           <>
             <header className="mast">
-              <Link className="mark" to={user ? '/dashboard' : '/login'}>
+              <Link
+                className="mark"
+                to="/"
+                aria-label="Go to home"
+                onKeyDown={handleLogoKeyDown}
+              >
                 <span className="crest">S</span>
                 <span className="wordmark">
                   Secret Santa
@@ -116,13 +189,13 @@ export function DirectionShell({
                   </Link>
                   <Link
                     className={activeNav === 'events' ? 'is-active' : ''}
-                    to="/events/evt-friends"
+                    to={defaultEventPath}
                   >
                     Commissions
                   </Link>
                   <Link
                     className={activeNav === 'wishlists' ? 'is-active' : ''}
-                    to="/events/evt-friends/wishlist"
+                    to={defaultWishlistPath}
                   >
                     Wishlists
                   </Link>
@@ -135,7 +208,7 @@ export function DirectionShell({
                 </nav>
               )}
 
-              <div className="who-wrap">
+              <div className="who-wrap" ref={popoverGroupRef}>
                 {user ? (
                   <>
                     <div className="relative">
@@ -244,12 +317,12 @@ export function DirectionShell({
                 <Link className="text-xs uppercase tracking-[0.2em]" to="/dashboard">
                   Atelier
                 </Link>
-                <Link className="text-xs uppercase tracking-[0.2em]" to="/events/evt-friends">
+                <Link className="text-xs uppercase tracking-[0.2em]" to={defaultEventPath}>
                   Commissions
                 </Link>
                 <Link
                   className="text-xs uppercase tracking-[0.2em]"
-                  to="/events/evt-friends/wishlist"
+                  to={defaultWishlistPath}
                 >
                   Wishlists
                 </Link>
@@ -263,7 +336,8 @@ export function DirectionShell({
             )}
           </>
         )}
-        {children}
+        <div className="flex-1 w-full">{children}</div>
+        {renderFooter()}
         <DirectionSwitcher />
       </div>
     );
@@ -273,10 +347,15 @@ export function DirectionShell({
   if (direction === 'workshop') {
     const resolvedBackLabel = backLabel || 'Back to Workshop';
     return (
-      <div className="dir-workshop">
+      <div className="dir-workshop flex flex-col">
         <div className="wall" aria-hidden="true" />
         <header className="top">
-          <Link className="logo" to={user ? '/dashboard' : '/login'}>
+          <Link
+            className="logo"
+            to="/"
+            aria-label="Go to home"
+            onKeyDown={handleLogoKeyDown}
+          >
             <span className="tile">
               <Gift className="w-5 h-5" />
             </span>
@@ -291,12 +370,12 @@ export function DirectionShell({
               <Link className={activeNav === 'dashboard' ? 'on' : ''} to="/dashboard">
                 Workshop
               </Link>
-              <Link className={activeNav === 'events' ? 'on' : ''} to="/events/evt-friends">
+              <Link className={activeNav === 'events' ? 'on' : ''} to={defaultEventPath}>
                 My events
               </Link>
               <Link
                 className={activeNav === 'wishlists' ? 'on' : ''}
-                to="/events/evt-friends/wishlist"
+                to={defaultWishlistPath}
               >
                 Wishlists
               </Link>
@@ -306,7 +385,7 @@ export function DirectionShell({
             </nav>
           )}
 
-          <div className="right">
+          <div className="right" ref={popoverGroupRef}>
             {compact && (
               <Link
                 to={backTo}
@@ -395,43 +474,27 @@ export function DirectionShell({
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <Link
                   to="/login"
-                  className="btn btn-cream !h-9 !px-4 !text-xs"
+                  className="btn btn-cream !h-9 !px-4 !text-xs whitespace-nowrap"
                 >
                   Sign in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="btn btn-cran !h-9 !px-4 !text-xs whitespace-nowrap"
+                >
+                  Sign up
                 </Link>
               </div>
             )}
 
-            {!compact && user && (
-              <button
-                type="button"
-                className="mobile-menu-btn iconbtn"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                aria-label="Toggle navigation menu"
-              >
-                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-              </button>
-            )}
           </div>
         </header>
 
-        {mobileMenuOpen && user && (
-          <nav
-            className="md:hidden mx-4 mt-3 p-4 bg-[#FFF6E7] text-[#17261E] border-[3px] border-[#17261E] rounded-2xl flex flex-col gap-2 font-extrabold text-sm relative z-30"
-            aria-label="Mobile navigation"
-          >
-            <Link to="/dashboard">Workshop</Link>
-            <Link to="/events/evt-friends">My events</Link>
-            <Link to="/events/evt-friends/wishlist">Wishlists</Link>
-            <Link to="/create-event">Wrap a new event</Link>
-            <Link to="/join">Join with a code</Link>
-          </nav>
-        )}
-
-        {children}
+        <div className="flex-1 w-full">{children}</div>
+        {renderFooter()}
         <DirectionSwitcher />
       </div>
     );
@@ -440,10 +503,15 @@ export function DirectionShell({
   // ---- DIRECTION C: A CHRISTMAS STORYBOOK ----
   const resolvedBackLabel = backLabel || 'Back to the evening';
   return (
-    <div className={`dir-storybook ${revealBg ? 'is-reveal-bg' : ''}`}>
+    <div className={`dir-storybook flex flex-col ${revealBg ? 'is-reveal-bg' : ''}`}>
       <div className="sky" aria-hidden="true" />
       <header className="top">
-        <Link className="logo" to={user ? '/dashboard' : '/login'}>
+        <Link
+          className="logo"
+          to="/"
+          aria-label="Go to home"
+          onKeyDown={handleLogoKeyDown}
+        >
           <b>Secret Santa</b>
           <span>Sorted</span>
         </Link>
@@ -462,12 +530,12 @@ export function DirectionShell({
                 <Link className={activeNav === 'dashboard' ? 'on' : ''} to="/dashboard">
                   Home
                 </Link>
-                <Link className={activeNav === 'events' ? 'on' : ''} to="/events/evt-friends">
+                <Link className={activeNav === 'events' ? 'on' : ''} to={defaultEventPath}>
                   Events
                 </Link>
                 <Link
                   className={activeNav === 'wishlists' ? 'on' : ''}
-                  to="/events/evt-friends/wishlist"
+                  to={defaultWishlistPath}
                 >
                   Wishlists
                 </Link>
@@ -477,7 +545,7 @@ export function DirectionShell({
               </nav>
             )}
 
-            <div className="me-wrap ml-auto md:ml-0">
+            <div className={`me-wrap ${user ? 'ml-auto md:ml-0' : 'ml-auto'}`} ref={popoverGroupRef}>
               {user ? (
                 <>
                   <div className="relative">
@@ -559,13 +627,13 @@ export function DirectionShell({
                 <div className="flex items-center gap-4">
                   <Link
                     to="/login"
-                    className="text-[11px] uppercase tracking-[0.18em] text-[#E3C07F] hover:underline"
+                    className="text-[11px] uppercase tracking-[0.18em] text-[#E3C07F] hover:underline whitespace-nowrap"
                   >
                     Sign in
                   </Link>
                   <Link
                     to="/signup"
-                    className="btn btn-cream !h-9 !px-4"
+                    className="btn btn-cream !h-9 !px-4 whitespace-nowrap"
                   >
                     Sign up
                   </Link>
@@ -595,10 +663,10 @@ export function DirectionShell({
           <Link className="text-xs uppercase tracking-[0.2em]" to="/dashboard">
             Home
           </Link>
-          <Link className="text-xs uppercase tracking-[0.2em]" to="/events/evt-friends">
+          <Link className="text-xs uppercase tracking-[0.2em]" to={defaultEventPath}>
             Events
           </Link>
-          <Link className="text-xs uppercase tracking-[0.2em]" to="/events/evt-friends/wishlist">
+          <Link className="text-xs uppercase tracking-[0.2em]" to={defaultWishlistPath}>
             Wishlists
           </Link>
           <Link className="text-xs uppercase tracking-[0.2em]" to="/create-event">
@@ -610,7 +678,8 @@ export function DirectionShell({
         </nav>
       )}
 
-      {children}
+      <div className="flex-1 w-full">{children}</div>
+      {renderFooter()}
       <DirectionSwitcher />
     </div>
   );

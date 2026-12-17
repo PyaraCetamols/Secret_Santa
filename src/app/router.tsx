@@ -5,6 +5,7 @@ import { DirectionShell } from '../components/navigation/DirectionShell';
 import { ErrorState, LoadingState } from '../components/common/StateViews';
 import { LoginPage } from '../pages/LoginPage';
 import { SignupPage } from '../pages/SignupPage';
+import { LandingPage } from '../pages/LandingPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { CreateEventPage } from '../pages/CreateEventPage';
 import { JoinEventPage } from '../pages/JoinEventPage';
@@ -49,11 +50,29 @@ function NotFoundPage() {
   );
 }
 
+function HomeRoute() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <DirectionShell compact>
+        <LoadingState message="Checking your session…" />
+      </DirectionShell>
+    );
+  }
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <LandingPage />;
+}
+
 export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<HomeRoute />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
 

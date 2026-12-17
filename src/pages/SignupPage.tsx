@@ -107,7 +107,7 @@ export function SignupPage() {
       : "font-['Fraunces'] text-4xl font-light";
 
   return (
-    <DirectionShell compact backTo="/login" backLabel="Sign in">
+    <DirectionShell compact backTo="/login" backLabel="Sign in" footerType="minimal">
       <main className="max-w-md mx-auto px-5 py-10 relative z-10">
         <div className={cardClass}>
           {direction === 'atelier' && <span className="seal" aria-hidden="true">SS</span>}
