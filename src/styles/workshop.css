@@ -14,7 +14,10 @@
   --blue: #3D6FB4;
 
   min-height: 100vh;
-  background: var(--green);
+  background:
+    radial-gradient(920px 540px at 14% -6%, rgba(245, 185, 64, 0.09), transparent 62%),
+    radial-gradient(840px 520px at 88% 12%, rgba(255, 253, 247, 0.07), transparent 64%),
+    linear-gradient(180deg, #0D563C 0%, var(--green) 42%, var(--deep) 100%);
   color: var(--snow);
   font-family: 'Nunito Sans', system-ui, sans-serif;
   font-size: 15.5px;
@@ -33,7 +36,11 @@
   padding: 0 40px;
   position: relative;
   z-index: 15;
-  border-bottom: 1px solid rgba(255, 253, 247, 0.1);
+  background: linear-gradient(180deg, rgba(7, 54, 42, 0.8), rgba(7, 54, 42, 0.62));
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border-bottom: 1px solid rgba(255, 253, 247, 0.16);
+  box-shadow: inset 0 -1px 0 rgba(245, 185, 64, 0.12), 0 10px 26px -14px rgba(0, 0, 0, 0.48);
 }
 
 .dir-workshop .logo {
@@ -129,7 +136,10 @@
 .dir-workshop .nav a:hover,
 .dir-workshop .nav button:hover {
   color: var(--snow);
-  background: rgba(255, 253, 247, 0.08);
+  background: rgba(255, 253, 247, 0.11);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.2);
 }
 
 .dir-workshop .nav a.on,
@@ -147,11 +157,11 @@
   flex-shrink: 0;
 }
 
-.dir-workshop .top > .right:last-child {
+.dir-workshop .top>.right:last-child {
   margin-left: 0;
 }
 
-.dir-workshop .logo + .right {
+.dir-workshop .logo+.right {
   margin-left: auto;
 }
 
@@ -159,14 +169,17 @@
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  border: 2px solid rgba(255, 253, 247, 0.22);
-  background: transparent;
+  border: 2px solid rgba(255, 253, 247, 0.24);
+  background: rgba(7, 54, 42, 0.56);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   color: var(--snow);
   display: grid;
   place-items: center;
   font-size: 17px;
   position: relative;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.2), 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
 .dir-workshop .iconbtn:hover {
@@ -301,7 +314,7 @@
   border: 3px solid var(--ink);
   border-radius: 16px;
   padding: 16px 18px 18px;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68), 0 6px 0 rgba(0, 0, 0, 0.35);
 }
 
 .dir-workshop .board-countdown .lab {
@@ -328,11 +341,12 @@
 
 .dir-workshop .dg {
   flex: 1;
-  background: var(--deep);
+  background: linear-gradient(180deg, rgba(11, 74, 52, 0.94), rgba(5, 42, 32, 0.96));
+  border: 1px solid rgba(255, 253, 247, 0.14);
   border-radius: 10px;
   padding: 8px 0 7px;
   text-align: center;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.18), inset 0 -3px 0 rgba(0, 0, 0, 0.3);
 }
 
 .dir-workshop .dg b {
@@ -675,11 +689,14 @@
   align-items: center;
   gap: 16px;
   margin-top: 26px;
-  background: rgba(255, 253, 247, 0.07);
-  border: 2px dashed rgba(255, 253, 247, 0.28);
+  background: linear-gradient(135deg, rgba(16, 94, 67, 0.54), rgba(7, 54, 42, 0.72));
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border: 2px dashed rgba(255, 253, 247, 0.32);
   border-radius: 16px;
   padding: 14px 18px;
   flex-wrap: wrap;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.22), 0 14px 28px -16px rgba(0, 0, 0, 0.52);
 }
 
 .dir-workshop .wlstrip .ic {
@@ -742,12 +759,15 @@
   padding: 0 16px;
   border-radius: 999px;
   border: 2px solid rgba(255, 253, 247, 0.3);
-  background: transparent;
+  background: rgba(7, 54, 42, 0.48);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
   color: var(--snow);
   font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.18);
 }
 
 .dir-workshop .ghostlink:hover {
@@ -771,12 +791,15 @@
   font-size: 11.5px;
   font-weight: 800;
   color: rgba(255, 253, 247, 0.66);
-  border: 2px solid rgba(255, 253, 247, 0.2);
+  border: 2px solid rgba(255, 253, 247, 0.22);
   border-radius: 999px;
   height: 32px;
   padding: 0 13px;
-  background: transparent;
+  background: rgba(7, 54, 42, 0.48);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.16);
 }
 
 .dir-workshop .crumb a:hover,
@@ -1341,13 +1364,11 @@
   margin: 0 auto;
   padding: 12px;
   border-radius: 22px;
-  background: repeating-linear-gradient(
-    45deg,
-    #D72C3F 0 14px,
-    #FFFDF7 14px 28px,
-    #3D6FB4 28px 42px,
-    #FFFDF7 42px 56px
-  );
+  background: repeating-linear-gradient(45deg,
+      #D72C3F 0 14px,
+      #FFFDF7 14px 28px,
+      #3D6FB4 28px 42px,
+      #FFFDF7 42px 56px);
   box-shadow: 0 14px 0 rgba(0, 0, 0, 0.3);
 }
 
@@ -1460,7 +1481,22 @@
   color: var(--ink);
   border: 3px solid var(--ink);
   border-radius: 18px;
-  box-shadow: 0 7px 0 rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 7px 0 rgba(0, 0, 0, 0.28);
+}
+
+.dir-workshop .ws-glass-pill {
+  background: rgba(7, 54, 42, 0.52);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.18), 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.dir-workshop .ws-evergreen-glass {
+  background: linear-gradient(145deg, rgba(14, 86, 60, 0.74), rgba(5, 42, 32, 0.86));
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 2px solid rgba(255, 253, 247, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.24), inset 0 -1px 0 rgba(245, 185, 64, 0.12), 0 18px 40px -16px rgba(0, 0, 0, 0.58);
 }
 
 @keyframes ws-burst {
@@ -1468,9 +1504,11 @@
     opacity: 1;
     transform: translate(0, 0) rotate(0);
   }
+
   70% {
     opacity: 1;
   }
+
   100% {
     opacity: 0;
     transform: translate(var(--x), var(--y)) rotate(var(--r));
@@ -1497,11 +1535,27 @@
 }
 
 @keyframes ws-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-7px); }
-  40% { transform: translateX(7px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-7px);
+  }
+
+  40% {
+    transform: translateX(7px);
+  }
+
+  60% {
+    transform: translateX(-4px);
+  }
+
+  80% {
+    transform: translateX(4px);
+  }
 }
 
 .dir-workshop .shake {
@@ -1512,11 +1566,13 @@
   .dir-workshop .hero {
     flex-direction: column;
   }
+
   .dir-workshop .board-countdown {
     flex: none;
     width: 100%;
     max-width: 360px;
   }
+
   .dir-workshop .ws-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1530,44 +1586,507 @@
     gap: 10px;
     flex-wrap: wrap;
   }
+
   .dir-workshop .nav {
     display: none;
   }
+
   .dir-workshop .ws-main {
     padding: 24px 16px 88px;
   }
+
   .dir-workshop h1.ws-h1 {
     font-size: 32px;
   }
+
   .dir-workshop .me span {
     display: none;
   }
+
   .dir-workshop .parcel {
     width: 200px;
   }
+
   .dir-workshop .stickers {
     display: none;
   }
+
   .dir-workshop .ws-grid {
     grid-template-columns: 1fr;
   }
+
   .dir-workshop .parcel-fields {
     grid-template-columns: 1fr 1fr;
   }
+
   .dir-workshop .boxes input {
     height: 46px;
     font-size: 18px;
   }
+
   .dir-workshop .mail-body {
     padding: 24px 18px 22px;
   }
+
   .dir-workshop .reveal-name {
     font-size: 38px;
   }
+
   .dir-workshop .gift {
     width: 290px;
   }
+
   .dir-workshop .gbody {
     height: 186px;
+  }
+}
+
+/* Theme B Background Christmas Animation Layer (behind all Theme B content) */
+.dir-workshop .ws-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.dir-workshop .ws-snow-layer,
+.dir-workshop .ws-drop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dir-workshop .ws-snowflake {
+  position: absolute;
+  top: -16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFFDF7, rgba(255, 253, 247, 0.45));
+  box-shadow: 0 0 6px rgba(255, 253, 247, 0.35);
+  animation-name: ws-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes ws-snow-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+
+  50% {
+    transform: translate3d(var(--ws-drift, 14px), 52vh, 0);
+  }
+
+  100% {
+    transform: translate3d(calc(var(--ws-drift, 14px) * -0.4), 108vh, 0);
+  }
+}
+
+.dir-workshop .ws-santa-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 96px;
+  height: 92px;
+  pointer-events: none;
+}
+
+.dir-workshop .ws-santa-flight {
+  position: absolute;
+  left: -380px;
+  top: 0;
+  opacity: 0.72;
+  animation: ws-santa-glide 24s linear infinite;
+  will-change: transform;
+}
+
+.dir-workshop .ws-santa-svg {
+  width: 300px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
+}
+
+@keyframes ws-santa-glide {
+  0% {
+    transform: translate3d(0, 6px, 0) rotate(-1.5deg);
+    opacity: 0;
+  }
+
+  6% {
+    opacity: 0.72;
+  }
+
+  30% {
+    transform: translate3d(calc(34vw + 110px), -10px, 0) rotate(1deg);
+  }
+
+  60% {
+    transform: translate3d(calc(68vw + 220px), 8px, 0) rotate(-1deg);
+  }
+
+  92% {
+    opacity: 0.72;
+  }
+
+  100% {
+    transform: translate3d(calc(100vw + 400px), -6px, 0) rotate(1.5deg);
+    opacity: 0;
+  }
+}
+
+.dir-workshop .ws-dropped-gift {
+  position: absolute;
+  top: 132px;
+  opacity: 0;
+  animation-name: ws-gift-drop;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.dir-workshop .ws-dropped-box {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 20px;
+  border-radius: 4px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28);
+}
+
+.dir-workshop .ws-dropped-ribbon-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+}
+
+.dir-workshop .ws-dropped-ribbon-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+}
+
+@keyframes ws-gift-drop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) rotate(0deg) scale(0.75);
+  }
+
+  10% {
+    opacity: 0.78;
+    transform: translate3d(-4px, 34px, 0) rotate(var(--ws-gift-rot, -10deg)) scale(1);
+  }
+
+  42% {
+    opacity: 0.75;
+    transform: translate3d(8px, 42vh, 0) rotate(calc(var(--ws-gift-rot, -10deg) * -1.4));
+  }
+
+  58% {
+    opacity: 0;
+    transform: translate3d(-6px, 68vh, 0) rotate(var(--ws-gift-rot, -10deg)) scale(0.85);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-6px, 68vh, 0);
+  }
+}
+
+.dir-workshop .ws-deco-gift {
+  position: fixed;
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  padding: 12px 6px 4px;
+  cursor: pointer;
+  width: 58px;
+  height: 58px;
+  transform: rotate(var(--ws-tilt, 0deg));
+  transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1), filter 0.2s ease;
+  opacity: 0.88;
+}
+
+.dir-workshop .ws-deco-gift:hover {
+  transform: rotate(0deg) translateY(-4px) scale(1.06);
+  opacity: 1;
+}
+
+.dir-workshop .ws-deco-gift:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.dir-workshop .ws-deco-gift-left {
+  left: 22px;
+  bottom: 20px;
+}
+
+.dir-workshop .ws-deco-gift-right-a {
+  left: 88px;
+  bottom: 16px;
+}
+
+.dir-workshop .ws-deco-gift-right-b {
+  right: 22px;
+  bottom: 78px;
+}
+
+.dir-workshop .ws-deco-base {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 32px;
+  margin: 0 auto;
+  border-radius: 5px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.dir-workshop .ws-deco-lid {
+  position: relative;
+  display: block;
+  width: 50px;
+  height: 11px;
+  margin: 0 auto -2px;
+  border-radius: 4px;
+  border: 2.5px solid var(--ink);
+  z-index: 2;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: left bottom;
+}
+
+.dir-workshop .ws-deco-bow {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 14px;
+  height: 8px;
+  transform: translateX(-50%);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+}
+
+.dir-workshop .ws-deco-rib-v {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  transform: translateX(-50%);
+  border-left: 1.5px solid var(--ink);
+  border-right: 1.5px solid var(--ink);
+}
+
+.dir-workshop .ws-deco-rib-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 7px;
+  transform: translateY(-50%);
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.dir-workshop .ws-deco-gift.is-cran .ws-deco-base,
+.dir-workshop .ws-deco-gift.is-cran .ws-deco-lid {
+  background: var(--cran);
+}
+
+.dir-workshop .ws-deco-gift.is-cran .ws-deco-rib-v,
+.dir-workshop .ws-deco-gift.is-cran .ws-deco-rib-h {
+  background: var(--gold);
+}
+
+.dir-workshop .ws-deco-gift.is-gold .ws-deco-base,
+.dir-workshop .ws-deco-gift.is-gold .ws-deco-lid {
+  background: var(--gold);
+}
+
+.dir-workshop .ws-deco-gift.is-gold .ws-deco-rib-v,
+.dir-workshop .ws-deco-gift.is-gold .ws-deco-rib-h,
+.dir-workshop .ws-deco-gift.is-gold .ws-deco-bow {
+  background: var(--cran);
+}
+
+.dir-workshop .ws-deco-gift.is-cream .ws-deco-base,
+.dir-workshop .ws-deco-gift.is-cream .ws-deco-lid {
+  background: var(--cream);
+}
+
+.dir-workshop .ws-deco-gift.is-cream .ws-deco-rib-v,
+.dir-workshop .ws-deco-gift.is-cream .ws-deco-rib-h {
+  background: var(--cran);
+}
+
+.dir-workshop .ws-deco-gift.is-popped .ws-deco-lid {
+  transform: translateY(-9px) rotate(-18deg);
+}
+
+.dir-workshop .ws-deco-note {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--cream);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  line-height: 1.2;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+  animation: ws-note-float 1.7s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes ws-note-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.85);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.95);
+  }
+}
+
+.dir-workshop .ws-deco-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dir-workshop .ws-deco-sparkles i {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0;
+  background: var(--gold);
+}
+
+.dir-workshop .ws-deco-gift.is-popped .ws-deco-sparkles i:nth-child(1) {
+  animation: ws-sparkle-1 0.65s ease-out forwards;
+}
+
+.dir-workshop .ws-deco-gift.is-popped .ws-deco-sparkles i:nth-child(2) {
+  background: var(--cran);
+  animation: ws-sparkle-2 0.65s ease-out forwards;
+}
+
+.dir-workshop .ws-deco-gift.is-popped .ws-deco-sparkles i:nth-child(3) {
+  background: var(--snow);
+  animation: ws-sparkle-3 0.65s ease-out forwards;
+}
+
+.dir-workshop .ws-deco-gift.is-popped .ws-deco-sparkles i:nth-child(4) {
+  animation: ws-sparkle-4 0.65s ease-out forwards;
+}
+
+@keyframes ws-sparkle-1 {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-22px, -24px) scale(1.1);
+  }
+}
+
+@keyframes ws-sparkle-2 {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(20px, -26px) scale(1.1);
+  }
+}
+
+@keyframes ws-sparkle-3 {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-8px, -32px) scale(1);
+  }
+}
+
+@keyframes ws-sparkle-4 {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(14px, -18px) scale(0.95);
+  }
+}
+
+@media (max-width: 820px) {
+  .dir-workshop .ws-santa-svg {
+    width: 220px;
+  }
+
+  .dir-workshop .ws-deco-gift-right-a {
+    display: none;
+  }
+
+  .dir-workshop .ws-deco-gift {
+    transform: rotate(var(--ws-tilt, 0deg)) scale(0.84);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .dir-workshop .ws-snowflake,
+  .dir-workshop .ws-santa-flight,
+  .dir-workshop .ws-dropped-gift {
+    animation: none !important;
+  }
+
+  .dir-workshop .ws-santa-flight {
+    left: 12%;
+    opacity: 0.45;
+  }
+
+  .dir-workshop .ws-dropped-gift {
+    display: none;
   }
 }

@@ -53,25 +53,25 @@ export function WorkshopLanding() {
       >
         <a
           href="#how-it-works"
-          className="h-8 px-3.5 rounded-full inline-flex items-center text-xs font-extrabold border-2 border-[#FFFDF7]/25 text-[#FFFDF7]/85 hover:border-[#F5B940] hover:text-[#F5B940] transition-colors"
+          className="ws-glass-pill h-8 px-3.5 rounded-full inline-flex items-center text-xs font-extrabold border-2 border-[#FFFDF7]/25 text-[#FFFDF7]/85 hover:border-[#F5B940] hover:text-[#F5B940] transition-colors"
         >
           How It Works
         </a>
         <a
           href="#features"
-          className="h-8 px-3.5 rounded-full inline-flex items-center text-xs font-extrabold border-2 border-[#FFFDF7]/25 text-[#FFFDF7]/85 hover:border-[#F5B940] hover:text-[#F5B940] transition-colors"
+          className="ws-glass-pill h-8 px-3.5 rounded-full inline-flex items-center text-xs font-extrabold border-2 border-[#FFFDF7]/25 text-[#FFFDF7]/85 hover:border-[#F5B940] hover:text-[#F5B940] transition-colors"
         >
           Features
         </a>
         <a
           href="#about"
-          className="h-8 px-3.5 rounded-full inline-flex items-center text-xs font-extrabold border-2 border-[#FFFDF7]/25 text-[#FFFDF7]/85 hover:border-[#F5B940] hover:text-[#F5B940] transition-colors"
+          className="ws-glass-pill h-8 px-3.5 rounded-full inline-flex items-center text-xs font-extrabold border-2 border-[#FFFDF7]/25 text-[#FFFDF7]/85 hover:border-[#F5B940] hover:text-[#F5B940] transition-colors"
         >
           Christmas Joy
         </a>
         <a
           href="#privacy"
-          className="h-8 px-3.5 rounded-full inline-flex items-center text-xs font-extrabold border-2 border-[#FFFDF7]/25 text-[#FFFDF7]/85 hover:border-[#F5B940] hover:text-[#F5B940] transition-colors"
+          className="ws-glass-pill h-8 px-3.5 rounded-full inline-flex items-center text-xs font-extrabold border-2 border-[#FFFDF7]/25 text-[#FFFDF7]/85 hover:border-[#F5B940] hover:text-[#F5B940] transition-colors"
         >
           Privacy
         </a>
@@ -183,7 +183,7 @@ export function WorkshopLanding() {
 
       {/* Section 4: Emotional Christmas Section */}
       <section id="about" className="py-14 border-b border-[#FFFDF7]/15 scroll-mt-8">
-        <div className="bg-[#07362A] border-[3px] border-[#17261E] rounded-2xl p-8 sm:p-12 text-center max-w-4xl mx-auto shadow-[0_8px_0_rgba(0,0,0,0.3)]">
+        <div className="ws-evergreen-glass rounded-2xl p-8 sm:p-12 text-center max-w-4xl mx-auto">
           <p className="font-['Caveat'] text-2xl text-[#F5B940] m-0 mb-2">
             More than what&apos;s inside the box
           </p>
