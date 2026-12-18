@@ -147,7 +147,7 @@ export function StorybookLanding() {
                 key={feat.title}
                 className="sb-surface flex items-start gap-4 hover:border-[#E3C07F]/50 transition-colors"
               >
-                <span className="w-10 h-10 rounded-full border border-[#E3C07F]/55 grid place-items-center text-[#E3C07F] shrink-0">
+                <span className="w-10 h-10 rounded-full border border-[#E3C07F]/55 flex items-center justify-center text-[#E3C07F] shrink-0">
                   <Icon className="w-4 h-4" />
                 </span>
                 <div>
@@ -187,7 +187,7 @@ export function StorybookLanding() {
       {/* Section 5: Privacy and Trust */}
       <section id="privacy" className="py-16 border-b border-[#F4E7CF]/15 scroll-mt-8">
         <div className="sb-surface max-w-3xl mx-auto flex flex-col sm:flex-row items-center gap-6">
-          <div className="w-14 h-14 rounded-full border border-[#E3C07F]/60 grid place-items-center text-[#E3C07F] shrink-0">
+          <div className="w-14 h-14 rounded-full border border-[#E3C07F]/60 flex items-center justify-center text-[#E3C07F] shrink-0">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>

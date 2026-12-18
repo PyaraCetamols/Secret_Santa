@@ -8,6 +8,7 @@ import type { Notification } from '../../types';
 import { NotificationPopover } from '../notifications/NotificationPopover';
 import { DirectionSwitcher } from '../common/DirectionSwitcher';
 import { CompactFooter, FullFooter, MinimalFooter } from '../common/SiteFooters';
+import { WorkshopAtmosphere } from '../common/WorkshopAtmosphere';
 
 interface DirectionShellProps {
   children: React.ReactNode;
@@ -383,6 +384,7 @@ export function DirectionShell({
     const resolvedBackLabel = backLabel || 'Back to Workshop';
     return (
       <div className="dir-workshop flex flex-col">
+        <WorkshopAtmosphere />
         <header className="top">
           <Link
             className="logo"
