@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Moon } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useCountdown } from '../../../hooks/useCountdown';
+import { useNearestEventCountdown } from '../../../hooks/useCountdown';
 import type { Event, User } from '../../../types';
 import {
   formatBudgetRange,
@@ -29,14 +29,8 @@ export function StorybookDashboard({
   const activeEvents = events.filter(
     (e) => e.status === 'REGISTRATION_OPEN' || e.status === 'DRAW_COMPLETED' || e.status === 'DRAFT'
   );
-  const nextUpcoming =
-    activeEvents
-      .slice()
-      .sort((a, b) => new Date(a.registrationDeadline).getTime() - new Date(b.registrationDeadline).getTime())[0] ||
-    events[0];
-
-  const countdown = useCountdown(nextUpcoming?.registrationDeadline);
-  const nightsNum = Math.max(0, Number(countdown.days));
+  const { nextUpcoming, countdown } = useNearestEventCountdown(events);
+  const nightsNum = Math.max(0, Math.floor(Number(countdown.hours) / 24));
   const primaryActionEvent = activeEvents[0] || events[0];
   const openInviteEvents = events.filter((e) => !isEventRegistrationClosed(e));
   const ticketEvent =
@@ -216,6 +210,37 @@ export function StorybookDashboard({
               </button>
             </div>
           )}
+
+          <div className="stub">
+            {nextUpcoming ? (
+              <>
+                <div className="stub-top">
+                  <span>Gifts out the door</span>
+                  <b>{formatShortDate(nextUpcoming.exchangeDate)}</b>
+                </div>
+                <div className="clock" aria-label="Countdown to exchange">
+                  <div className="u">
+                    <div className="n">{countdown.hours}</div>
+                    <div className="l">Hours</div>
+                  </div>
+                  <div className="c">:</div>
+                  <div className="u">
+                    <div className="n">{countdown.mins}</div>
+                    <div className="l">Mins</div>
+                  </div>
+                  <div className="c">:</div>
+                  <div className="u">
+                    <div className="n">{countdown.secs}</div>
+                    <div className="l">Secs</div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="clock" aria-label="No upcoming events">
+                <span className="n" style={{ fontSize: '18px' }}>No Upcoming Events</span>
+              </div>
+            )}
+          </div>
 
           <p className="railnote">
             Wrapping paper and the good scissors are in the second drawer.

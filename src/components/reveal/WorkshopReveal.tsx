@@ -115,8 +115,7 @@ export function WorkshopReveal({ user, assignment, recipientItems }: RevealViewP
               <img
                 alt={assignment.recipient.name}
                 src={
-                  assignment.recipient.avatarUrl ||
-                  `https://i.pravatar.cc/48?u=${assignment.recipient.id}`
+                  assignment.recipient.avatarUrl || '/assets/default-avatar.jpg'
                 }
               />
               {assignment.recipient.city && <span>{assignment.recipient.city}</span>}
