@@ -242,6 +242,30 @@ class MockServerDatabase {
     };
   }
 
+  public async confirmPasswordReset(
+    email: string,
+    code: string,
+    newPassword: string
+  ): Promise<void> {
+    await delay(280);
+    const trimmedCode = code.trim();
+    if (!trimmedCode || trimmedCode === '000000') {
+      const err = new Error('Incorrect verification code. Please check the OTP and try again.');
+      err.name = 'CodeMismatchException';
+      throw err;
+    }
+    if (trimmedCode === '999999') {
+      const err = new Error('This verification code has expired. Please request a new OTP.');
+      err.name = 'ExpiredCodeException';
+      throw err;
+    }
+    const normalized = email.trim().toLowerCase();
+    const found = this.users.find((u) => u.email.toLowerCase() === normalized);
+    if (found) {
+      found.passwordHash = newPassword;
+    }
+  }
+
   public async listDemoUsers(): Promise<User[]> {
     await delay(80);
     return this.users.slice(0, 4).map(toPublicUser);

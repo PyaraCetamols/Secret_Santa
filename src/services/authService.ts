@@ -1,5 +1,6 @@
 import {
   autoSignIn,
+  confirmResetPassword,
   fetchUserAttributes,
   getCurrentUser as getCognitoUser,
   resetPassword,
@@ -40,7 +41,31 @@ async function loadCognitoProfile(): Promise<User | null> {
 
 function mapCognitoError(err: unknown, fallback: string): Error {
   if (err instanceof Error) {
-    return new Error(err.message || fallback);
+    const mapped = new Error(err.message || fallback);
+    mapped.name = err.name;
+    return mapped;
+  }
+  return new Error(fallback);
+}
+
+function mapPasswordResetError(err: unknown, fallback: string): Error {
+  if (err instanceof Error) {
+    if (err.name === 'CodeMismatchException') {
+      const mapped = new Error('Incorrect verification code. Please check the OTP and try again.');
+      mapped.name = err.name;
+      return mapped;
+    }
+    if (err.name === 'ExpiredCodeException') {
+      const mapped = new Error('This verification code has expired. Please request a new OTP.');
+      mapped.name = err.name;
+      return mapped;
+    }
+    if (err.name === 'LimitExceededException') {
+      const mapped = new Error('Too many attempts. Please wait a moment before trying again.');
+      mapped.name = err.name;
+      return mapped;
+    }
+    return mapCognitoError(err, fallback);
   }
   return new Error(fallback);
 }
@@ -143,10 +168,32 @@ export const authService: AuthService = {
     }
     ensureAmplifyConfigured();
     const username = email.trim().toLowerCase();
-    await resetPassword({ username });
-    return {
-      message: `If an account exists for ${username}, password reset instructions have been sent.`,
-    };
+    try {
+      await resetPassword({ username });
+      return {
+        message: `A verification code has been sent to ${username}.`,
+      };
+    } catch (err) {
+      throw mapPasswordResetError(err, 'Unable to send password reset code.');
+    }
+  },
+
+  async confirmPasswordReset(email, code, newPassword) {
+    if (!isRealBackendEnabled()) {
+      return mockDb.confirmPasswordReset(email, code, newPassword);
+    }
+    ensureAmplifyConfigured();
+    const username = email.trim().toLowerCase();
+    const confirmationCode = code.trim();
+    try {
+      await confirmResetPassword({
+        username,
+        confirmationCode,
+        newPassword,
+      });
+    } catch (err) {
+      throw mapPasswordResetError(err, 'Unable to reset your password.');
+    }
   },
 
   async listDemoUsers() {

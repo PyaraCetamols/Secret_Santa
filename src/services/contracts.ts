@@ -24,6 +24,7 @@ export interface AuthService {
   logout(): Promise<void>;
   getCurrentUser(): Promise<User | null>;
   requestPasswordReset(email: string): Promise<{ message: string }>;
+  confirmPasswordReset(email: string, code: string, newPassword: string): Promise<void>;
   switchDemoUser?(userId: string): Promise<User>;
   listDemoUsers?(): Promise<User[]>;
 }
