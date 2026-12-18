@@ -237,61 +237,61 @@ export function LoginPage() {
     direction === 'atelier'
       ? 'at-card-framed'
       : direction === 'workshop'
-      ? 'ws-panel p-8'
-      : 'letter-card !p-9';
+        ? 'ws-panel p-8'
+        : 'letter-card !p-9';
 
   const inputClass =
     direction === 'atelier'
       ? 'at-input'
       : direction === 'workshop'
-      ? 'inp !h-11'
-      : 'sb-input-light';
+        ? 'inp !h-11'
+        : 'sb-input-light';
 
   const labelClass =
     direction === 'atelier'
       ? 'at-label'
       : direction === 'workshop'
-      ? 'block text-[11px] font-extrabold uppercase tracking-wider text-[#4E5B50] mb-1.5'
-      : 'block text-[10px] tracking-[0.2em] uppercase text-[#6E6A5C] mb-1.5';
+        ? 'block text-[11px] font-extrabold uppercase tracking-wider text-[#4E5B50] mb-1.5'
+        : 'block text-[10px] tracking-[0.2em] uppercase text-[#6E6A5C] mb-1.5';
 
   const submitClass =
     direction === 'atelier'
       ? 'at-btn w-full'
       : direction === 'workshop'
-      ? 'btn btn-cran w-full'
-      : 'btn-dark';
+        ? 'btn btn-cran w-full'
+        : 'btn-dark';
 
   const secondaryBtnClass =
     direction === 'atelier'
       ? 'at-btn-outline !h-10 !px-3.5'
       : direction === 'workshop'
-      ? 'btn btn-cream !h-10 !px-4 !text-xs'
-      : 'px-4 h-[40px] border border-[#22201A]/30 text-xs uppercase tracking-wider cursor-pointer bg-transparent';
+        ? 'btn btn-cream !h-10 !px-4 !text-xs'
+        : 'px-4 h-[40px] border border-[#22201A]/30 text-xs uppercase tracking-wider cursor-pointer bg-transparent';
 
   const headingFont =
     direction === 'atelier'
       ? "font-['Playfair_Display'] text-4xl font-medium"
       : direction === 'workshop'
-      ? "font-['Fredoka'] text-3xl font-medium"
-      : "font-['Fraunces'] text-4xl font-light";
+        ? "font-['Fredoka'] text-3xl font-medium"
+        : "font-['Fraunces'] text-4xl font-light";
 
   const cardHeading =
     forgotStep === 'email'
       ? 'Reset password'
       : forgotStep === 'otp'
-      ? 'Verify OTP'
-      : forgotStep === 'new-password'
-      ? 'Set new password'
-      : 'Welcome back';
+        ? 'Verify OTP'
+        : forgotStep === 'new-password'
+          ? 'Set new password'
+          : 'Welcome back';
 
   const cardSubtitle =
     forgotStep === 'email'
       ? 'Enter your registered email to receive a password reset OTP.'
       : forgotStep === 'otp'
-      ? `Enter the verification code sent to ${forgotEmail}.`
-      : forgotStep === 'new-password'
-      ? 'Choose and confirm a new password for your account.'
-      : 'Sign in to view your exchanges, wishlists, and sealed parcels.';
+        ? `Enter the verification code sent to ${forgotEmail}.`
+        : forgotStep === 'new-password'
+          ? 'Choose and confirm a new password for your account.'
+          : 'Sign in to view your exchanges, wishlists, and sealed parcels.';
 
   return (
     <DirectionShell compact backTo="/" backLabel="Overview" footerType="minimal">
