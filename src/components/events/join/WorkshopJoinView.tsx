@@ -130,8 +130,7 @@ export function WorkshopJoinView({
                 <img
                   alt={preview.organiserName}
                   src={
-                    preview.organiserAvatarUrl ||
-                    `https://i.pravatar.cc/48?u=${encodeURIComponent(preview.organiserName)}`
+                    preview.organiserAvatarUrl || '/assets/default-avatar.jpg'
                   }
                   className="w-[26px] h-[26px] rounded-full object-cover border-2 border-[#17261E]"
                 />

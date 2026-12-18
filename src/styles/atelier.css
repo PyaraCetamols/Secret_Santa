@@ -624,7 +624,7 @@
 
 .dir-atelier .clock {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
   gap: 12px;
   padding-top: 16px;
@@ -654,8 +654,8 @@
   font-family: 'Playfair Display', serif;
   font-size: 22px;
   color: var(--gold);
-  line-height: 1;
-  padding-bottom: 6px;
+  line-height: 30px;
+  padding-bottom: 0;
 }
 
 .dir-atelier .wishlink {

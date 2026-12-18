@@ -146,8 +146,7 @@ export function MyAssignmentPage() {
                   <img
                     alt={assignment.recipient.name}
                     src={
-                      assignment.recipient.avatarUrl ||
-                      `https://i.pravatar.cc/80?u=${assignment.recipient.id}`
+                      assignment.recipient.avatarUrl || '/assets/default-avatar.jpg'
                     }
                     className="w-16 h-16 rounded-full object-cover border-2 border-current/25 shrink-0"
                   />

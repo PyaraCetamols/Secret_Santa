@@ -210,7 +210,7 @@ class MockServerDatabase {
       name: data.name.trim(),
       email: normalized,
       city: data.city?.trim() || 'Bengaluru',
-      avatarUrl: `https://i.pravatar.cc/80?u=${encodeURIComponent(normalized)}`,
+      avatarUrl: '/assets/default-avatar.jpg',
       passwordHash: data.password,
     };
     this.users.push(newUser);
@@ -493,7 +493,7 @@ class MockServerDatabase {
       name: cleanName,
       email: guestEmail,
       city: city?.trim() || event.location || 'Bengaluru',
-      avatarUrl: `https://i.pravatar.cc/80?u=${encodeURIComponent(guestId)}`,
+      avatarUrl: '/assets/default-avatar.jpg',
       passwordHash: 'Winter2026!',
     };
     this.users.push(newUser);

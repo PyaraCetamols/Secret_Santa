@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Gift, Link2, ListChecks, Plus } from 'lucide-react';
-import { useCountdown } from '../../../hooks/useCountdown';
+import { useNearestEventCountdown } from '../../../hooks/useCountdown';
 import type { Event, User, Wishlist } from '../../../types';
 import {
   formatBudgetRange,
@@ -26,15 +26,9 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
   const activeEvents = events.filter(
     (e) => e.status === 'REGISTRATION_OPEN' || e.status === 'DRAW_COMPLETED' || e.status === 'DRAFT'
   );
-  const nextUpcoming =
-    activeEvents
-      .slice()
-      .sort((a, b) => new Date(a.registrationDeadline).getTime() - new Date(b.registrationDeadline).getTime())[0] ||
-    events[0];
-
-  const countdown = useCountdown(nextUpcoming?.registrationDeadline);
+  const { nextUpcoming, countdown } = useNearestEventCountdown(events);
   const wishlistEvent = events.find((e) => e.id === primaryWishlist?.eventId) || events[0];
-  const nightsNum = Math.max(0, Number(countdown.days));
+  const nightsNum = Math.max(0, Math.floor(Number(countdown.hours) / 24));
 
   const toggleParcel = (id: string) => {
     setOpenEventId((prev) => (prev === id ? null : id));
@@ -73,29 +67,37 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
         </div>
 
         <div className="board-countdown">
-          <div className="lab">
-            <span>Gifts out the door</span>
-            <span>{nextUpcoming ? formatShortDate(nextUpcoming.registrationDeadline) : 'Fri 18 Dec'}</span>
-          </div>
-          <div className="date">
-            {nightsNum === 0
-              ? 'Ready for exchange'
-              : `${formatNumberWord(nightsNum)} ${nightsNum === 1 ? 'night' : 'nights'} to go`}
-          </div>
-          <div className="digits">
-            <div className="dg">
-              <b>{countdown.days}</b>
-              <span>Days</span>
+          {nextUpcoming ? (
+            <>
+              <div className="lab">
+                <span>Gifts out the door</span>
+                <span>{formatShortDate(nextUpcoming.exchangeDate)}</span>
+              </div>
+              <div className="date">
+                {nightsNum === 0
+                  ? 'Ready for exchange'
+                  : `${formatNumberWord(nightsNum)} ${nightsNum === 1 ? 'night' : 'nights'} to go`}
+              </div>
+              <div className="digits">
+                <div className="dg">
+                  <b>{countdown.hours}</b>
+                  <span>Hours</span>
+                </div>
+                <div className="dg">
+                  <b>{countdown.mins}</b>
+                  <span>Mins</span>
+                </div>
+                <div className="dg">
+                  <b>{countdown.secs}</b>
+                  <span>Secs</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="date" style={{ padding: '16px 0', textAlign: 'center' }}>
+              No Upcoming Events
             </div>
-            <div className="dg">
-              <b>{countdown.hours}</b>
-              <span>Hours</span>
-            </div>
-            <div className="dg">
-              <b>{countdown.mins}</b>
-              <span>Mins</span>
-            </div>
-          </div>
+          )}
         </div>
       </section>
 

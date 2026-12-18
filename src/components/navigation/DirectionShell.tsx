@@ -246,7 +246,7 @@ export function DirectionShell({
                       >
                         <img
                           alt={user.name}
-                          src={user.avatarUrl || `https://i.pravatar.cc/80?u=${user.id}`}
+                          src={user.avatarUrl || '/assets/default-avatar.jpg'}
                         />
                         <span className="hand">{firstName}</span>
                       </button>
@@ -434,7 +434,7 @@ export function DirectionShell({
                   >
                     <img
                       alt={user.name}
-                      src={user.avatarUrl || `https://i.pravatar.cc/80?u=${user.id}`}
+                      src={user.avatarUrl || '/assets/default-avatar.jpg'}
                     />
                     <span>{firstName}</span>
                   </button>
@@ -585,7 +585,7 @@ export function DirectionShell({
                     >
                       <img
                         alt={user.name}
-                        src={user.avatarUrl || `https://i.pravatar.cc/80?u=${user.id}`}
+                        src={user.avatarUrl || '/assets/default-avatar.jpg'}
                       />
                       <span>{user.name}</span>
                     </button>
