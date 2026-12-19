@@ -8,9 +8,11 @@ import {
   formatBudgetRange,
   formatDayMonth,
   formatEventStatusLabel,
+  formatEventSummaryStats,
   formatNumberWord,
   formatShortDate,
   isEventRegistrationClosed,
+  partitionEvents,
 } from '../../../utils/format';
 
 interface DashboardViewProps {
@@ -27,9 +29,7 @@ export function StorybookDashboard({
   const navigate = useNavigate();
   const firstName = user.name.split(' ')[0];
 
-  const activeEvents = events.filter(
-    (e) => e.status === 'REGISTRATION_OPEN' || e.status === 'DRAW_COMPLETED' || e.status === 'DRAFT'
-  );
+  const { upcoming, closed, counts } = partitionEvents(events);
   const {
     orderedEvents,
     selectedEvent,
@@ -40,14 +40,15 @@ export function StorybookDashboard({
     selectPrev,
     selectNext,
     selectByIndex,
-  } = useEventCarousel(events);
+  } = useEventCarousel(upcoming);
   const nightsNum = Math.max(0, Number(countdown.days));
-  const primaryActionEvent = activeEvents[0] || events[0];
-  const openInviteEvents = events.filter((e) => !isEventRegistrationClosed(e));
+  const primaryActionEvent = upcoming[0] || events[0];
+  const openInviteEvents = upcoming.filter((e) => !isEventRegistrationClosed(e));
   const ticketEvent =
     invitePreviewEvent && !isEventRegistrationClosed(invitePreviewEvent)
       ? invitePreviewEvent
       : openInviteEvents[0] || null;
+  const statsLabel = events.length === 0 ? 'No chapters yet' : formatEventSummaryStats(counts);
 
   return (
     <main className="sb-main">
@@ -59,7 +60,9 @@ export function StorybookDashboard({
           <p className="starline">
             <Moon className="w-3.5 h-3.5 text-[#E3C07F]" />
             {!selectedEvent
-              ? 'Begin your winter gift exchange'
+              ? events.length === 0
+                ? 'Begin your winter gift exchange'
+                : 'No upcoming events'
               : drawCompleted
               ? `Draw completed · ${selectedEvent.name}`
               : countdown.state === 'invalid'
@@ -99,11 +102,9 @@ export function StorybookDashboard({
 
       <div className="grid">
         <section aria-label="Your events">
-          <div className="sect">
+          <div className="sect flex-wrap gap-2">
             <h2>Your events</h2>
-            <span>
-              {formatNumberWord(events.length)} this season
-            </span>
+            <span>{statsLabel}</span>
           </div>
 
           {events.length === 0 ? (
@@ -124,48 +125,99 @@ export function StorybookDashboard({
               </div>
             </div>
           ) : (
-            events.map((ev, idx) => {
-              const { dayMonth, weekday } = formatDayMonth(ev.exchangeDate);
-              const isSealed = ev.status === 'DRAW_COMPLETED';
-              const isDone = ev.status === 'EXCHANGE_COMPLETED';
-              return (
-                <motion.div
-                  key={ev.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22, delay: idx * 0.04 }}
-                >
-                  <Link className="ch" to={`/events/${ev.id}`}>
-                    <div className="date">
-                      {dayMonth}
-                      <span>{weekday}</span>
-                    </div>
-                    <div>
-                      <h3>{ev.name}</h3>
-                      <p>
-                        <span>{formatNumberWord(ev.participantCount)} guests</span>
-                        <span className="d" />
-                        <span>{formatBudgetRange(ev.budget, ev.currency, ev.budgetMin)}</span>
-                        {ev.location && (
-                          <>
-                            <span className="d" />
-                            <span>{ev.location}</span>
-                          </>
-                        )}
-                      </p>
-                    </div>
-                    <span
-                      className={`status ${isSealed ? 'cran' : isDone ? 'dim' : ''}`}
+            <>
+              {upcoming.length === 0 ? (
+                <div className="sb-surface mt-5 py-6 text-center">
+                  <p className="text-sm text-[#F4E7CF]/75 m-0">
+                    No upcoming chapters right now. Your past events are listed below.
+                  </p>
+                </div>
+              ) : (
+                upcoming.map((ev, idx) => {
+                  const { dayMonth, weekday } = formatDayMonth(ev.exchangeDate);
+                  const isSealed = ev.status === 'DRAW_COMPLETED';
+                  return (
+                    <motion.div
+                      key={ev.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.22, delay: idx * 0.04 }}
                     >
-                      <span className="pip" aria-hidden="true" />
-                      {isSealed
-                        ? 'Parcel sealed'
-                        : formatEventStatusLabel(ev.status, ev.registrationClosed)}
-                    </span>
-                  </Link>
-                </motion.div>
-              );
-            })
+                      <Link className="ch" to={`/events/${ev.id}`}>
+                        <div className="date">
+                          {dayMonth}
+                          <span>{weekday}</span>
+                        </div>
+                        <div>
+                          <h3>{ev.name}</h3>
+                          <p>
+                            <span>{formatNumberWord(ev.participantCount)} guests</span>
+                            <span className="d" />
+                            <span>{formatBudgetRange(ev.budget, ev.currency, ev.budgetMin)}</span>
+                            {ev.location && (
+                              <>
+                                <span className="d" />
+                                <span>{ev.location}</span>
+                              </>
+                            )}
+                          </p>
+                        </div>
+                        <span className={`status ${isSealed ? 'cran' : ''}`}>
+                          <span className="pip" aria-hidden="true" />
+                          {isSealed
+                            ? 'Parcel sealed'
+                            : formatEventStatusLabel(ev.status, ev.registrationClosed)}
+                        </span>
+                      </Link>
+                    </motion.div>
+                  );
+                })
+              )}
+
+              {closed.length > 0 && (
+                <div className="mt-10" aria-label="Past Events">
+                  <div className="sect">
+                    <h2>Past Events</h2>
+                    <span>{closed.length} Closed</span>
+                  </div>
+                  {closed.map((ev) => {
+                    const { dayMonth, weekday } = formatDayMonth(ev.exchangeDate);
+                    const statusLabel =
+                      ev.status === 'EXCHANGE_COMPLETED'
+                        ? 'Exchange completed'
+                        : ev.status === 'DRAW_COMPLETED'
+                        ? 'Draw completed'
+                        : 'Closed';
+                    return (
+                      <Link key={ev.id} className="ch opacity-80" to={`/events/${ev.id}`}>
+                        <div className="date">
+                          {dayMonth}
+                          <span>{weekday}</span>
+                        </div>
+                        <div>
+                          <h3>{ev.name}</h3>
+                          <p>
+                            <span>{formatNumberWord(ev.participantCount)} guests</span>
+                            <span className="d" />
+                            <span>{formatBudgetRange(ev.budget, ev.currency, ev.budgetMin)}</span>
+                            {ev.location && (
+                              <>
+                                <span className="d" />
+                                <span>{ev.location}</span>
+                              </>
+                            )}
+                          </p>
+                        </div>
+                        <span className="status dim">
+                          <span className="pip" aria-hidden="true" />
+                          {statusLabel}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </section>
 
@@ -238,6 +290,7 @@ export function StorybookDashboard({
             onPrev={selectPrev}
             onNext={selectNext}
             onSelectIndex={selectByIndex}
+            hasAnyEvents={events.length > 0}
           />
 
           <p className="railnote">

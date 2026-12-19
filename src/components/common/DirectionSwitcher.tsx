@@ -90,10 +90,7 @@ export function DirectionSwitcher() {
           role="dialog"
           aria-label="Direction and Demo Controls"
         >
-          <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-current/15">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">
-              Design Direction & Demo
-            </span>
+          <div className="flex items-center justify-end pb-1 mb-2 border-b border-current/15">
             <button
               type="button"
               onClick={() => setOpen(false)}

@@ -6,6 +6,8 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Gift,
   ListChecks,
@@ -48,6 +50,7 @@ import {
   formatEventStatusLabel,
   formatShortDate,
   isEventRegistrationClosed,
+  partitionEvents,
   toDateInputValue,
 } from '../utils/format';
 
@@ -60,6 +63,7 @@ export function EventDashboardPage() {
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<EventTab>('overview');
+  const [allEvents, setAllEvents] = useState<Event[]>([]);
   const [event, setEvent] = useState<Event | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [restrictions, setRestrictions] = useState<Restriction[]>([]);
@@ -132,14 +136,16 @@ export function EventDashboardPage() {
       return;
     }
     try {
-      const [ev, parts, resList, dStatus, actLog] = await Promise.all([
+      const [ev, parts, resList, dStatus, actLog, evList] = await Promise.all([
         eventService.getEvent(eventId),
         participantService.getParticipants(eventId),
         restrictionService.getMyRestrictions(eventId),
         drawService.getDrawStatus(eventId),
         eventService.getActivityLog(eventId),
+        eventService.getEvents(),
       ]);
       setEvent(ev);
+      setAllEvents(evList);
       setParticipants(parts);
       setRestrictions(resList);
       setDrawStatus(dStatus);
@@ -164,6 +170,44 @@ export function EventDashboardPage() {
   useEffect(() => {
     void loadAll();
   }, [loadAll, user?.id]);
+
+  const eventGroups = useMemo(() => partitionEvents(allEvents), [allEvents]);
+  const switchableEvents = useMemo(
+    () => [...eventGroups.upcoming, ...eventGroups.closed],
+    [eventGroups]
+  );
+  const currentSwitchIndex = switchableEvents.findIndex((e) => e.id === event?.id);
+
+  const handleSwitchEvent = (targetId: string) => {
+    if (!targetId || targetId === eventId) return;
+    navigate(`/events/${targetId}`);
+  };
+
+  const handleSwitchPrev = () => {
+    if (switchableEvents.length <= 1 || currentSwitchIndex < 0) return;
+    const prevIdx = (currentSwitchIndex - 1 + switchableEvents.length) % switchableEvents.length;
+    navigate(`/events/${switchableEvents[prevIdx].id}`);
+  };
+
+  const handleSwitchNext = () => {
+    if (switchableEvents.length <= 1 || currentSwitchIndex < 0) return;
+    const nextIdx = (currentSwitchIndex + 1) % switchableEvents.length;
+    navigate(`/events/${switchableEvents[nextIdx].id}`);
+  };
+
+  const switcherBtnCls =
+    direction === 'atelier'
+      ? 'w-9 h-9 grid place-items-center border border-[#1B2A22]/25 bg-[#FBF5E8] text-[#17402C] hover:border-[#B08A4A] cursor-pointer shrink-0 transition-colors'
+      : direction === 'workshop'
+      ? 'w-9 h-9 rounded-full grid place-items-center border-2 border-[#17261E] bg-[#FFF6E7] text-[#17261E] hover:bg-[#F5B940] shadow-[0_2px_0_rgba(0,0,0,0.22)] cursor-pointer shrink-0 transition-colors'
+      : 'w-9 h-9 grid place-items-center border border-[#E3C07F]/40 bg-[#111C2E] text-[#F4E7CF] hover:border-[#E3C07F] cursor-pointer shrink-0 transition-colors';
+
+  const switcherSelectCls =
+    direction === 'atelier'
+      ? 'h-9 px-3 border border-[#1B2A22]/25 bg-[#FBF5E8] text-[#1B2A22] text-xs font-medium min-w-0 flex-1 sm:flex-initial sm:min-w-[230px] max-w-full cursor-pointer'
+      : direction === 'workshop'
+      ? 'h-9 px-3.5 rounded-full border-2 border-[#17261E] bg-[#FFF6E7] text-[#17261E] text-xs font-extrabold shadow-[0_2px_0_rgba(0,0,0,0.22)] min-w-0 flex-1 sm:flex-initial sm:min-w-[230px] max-w-full cursor-pointer'
+      : 'h-9 px-3 border border-[#E3C07F]/40 bg-[#111C2E] text-[#F4E7CF] text-xs font-medium min-w-0 flex-1 sm:flex-initial sm:min-w-[230px] max-w-full cursor-pointer';
 
   const isOrganiser = Boolean(user && event && event.organiserId === user.id);
   const registrationClosedForSharing = Boolean(event && isEventRegistrationClosed(event));
@@ -427,14 +471,73 @@ export function EventDashboardPage() {
   return (
     <DirectionShell activeNav="events">
       <main className={mainCls}>
-        <div className="mb-5">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] opacity-75 hover:opacity-100"
+            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] opacity-75 hover:opacity-100 shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             All events
           </Link>
+
+          {!loading && event && switchableEvents.length > 1 && (
+            <div
+              className="flex items-center gap-2 w-full sm:w-auto min-w-0"
+              aria-label="Switch event"
+            >
+              <button
+                type="button"
+                onClick={handleSwitchPrev}
+                className={switcherBtnCls}
+                aria-label="Previous event"
+                title="Previous event"
+              >
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+
+              <select
+                value={event.id}
+                onChange={(e) => handleSwitchEvent(e.target.value)}
+                aria-label="Select event"
+                className={switcherSelectCls}
+              >
+                {eventGroups.upcoming.length > 0 && eventGroups.closed.length > 0 ? (
+                  <>
+                    <optgroup label="Upcoming Events">
+                      {eventGroups.upcoming.map((ev) => (
+                        <option key={ev.id} value={ev.id} className="text-[#1B2A22] bg-[#FBF5E8]">
+                          {ev.name} · {formatShortDate(ev.exchangeDate)}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Past Events">
+                      {eventGroups.closed.map((ev) => (
+                        <option key={ev.id} value={ev.id} className="text-[#1B2A22] bg-[#FBF5E8]">
+                          {ev.name} · {formatShortDate(ev.exchangeDate)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </>
+                ) : (
+                  switchableEvents.map((ev) => (
+                    <option key={ev.id} value={ev.id} className="text-[#1B2A22] bg-[#FBF5E8]">
+                      {ev.name} · {formatShortDate(ev.exchangeDate)}
+                    </option>
+                  ))
+                )}
+              </select>
+
+              <button
+                type="button"
+                onClick={handleSwitchNext}
+                className={switcherBtnCls}
+                aria-label="Next event"
+                title="Next event"
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
 
         {loading ? (

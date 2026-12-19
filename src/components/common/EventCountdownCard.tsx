@@ -23,6 +23,7 @@ export interface EventCountdownCarouselProps {
   onSelectIndex: (index: number) => void;
   compactTop?: boolean;
   linkToEvent?: boolean;
+  hasAnyEvents?: boolean;
 }
 
 interface SingleEventCountdownCardProps {
@@ -119,6 +120,7 @@ export function EventCountdownDisplay({
   onSelectIndex,
   compactTop = false,
   linkToEvent = true,
+  hasAnyEvents = false,
 }: EventCountdownCarouselProps) {
   const { direction } = useDirection();
   const hasCarousel = total > 1;
@@ -146,6 +148,17 @@ export function EventCountdownDisplay({
 
   const renderBody = () => {
     if (!selectedEvent) {
+      if (hasAnyEvents) {
+        return (
+          <div className="timer-status is-empty" aria-label="No upcoming events">
+            <CalendarOff className="timer-status-icon" aria-hidden="true" />
+            <div className="timer-status-title">No upcoming events</div>
+            <p className="timer-status-sub">
+              All your joined events have passed their exchange date.
+            </p>
+          </div>
+        );
+      }
       return (
         <div className="timer-status is-empty" aria-label="No events joined yet">
           <CalendarOff className="timer-status-icon" aria-hidden="true" />

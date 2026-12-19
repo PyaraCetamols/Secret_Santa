@@ -7,7 +7,9 @@ import type { Event, User, Wishlist } from '../../../types';
 import {
   formatBudgetRange,
   formatEventStatusLabel,
+  formatEventSummaryStats,
   formatShortDate,
+  partitionEvents,
 } from '../../../utils/format';
 
 interface DashboardViewProps {
@@ -23,9 +25,7 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
   const [openEventId, setOpenEventId] = useState<string | null>(null);
   const firstName = user.name.split(' ')[0];
 
-  const activeEvents = events.filter(
-    (e) => e.status === 'REGISTRATION_OPEN' || e.status === 'DRAW_COMPLETED' || e.status === 'DRAFT'
-  );
+  const { upcoming, closed, counts } = partitionEvents(events);
   const {
     orderedEvents,
     selectedEvent,
@@ -36,8 +36,9 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
     selectPrev,
     selectNext,
     selectByIndex,
-  } = useEventCarousel(events);
+  } = useEventCarousel(upcoming);
   const wishlistEvent = events.find((e) => e.id === primaryWishlist?.eventId) || events[0];
+  const statsLabel = events.length === 0 ? '0 events' : formatEventSummaryStats(counts);
 
   const toggleParcel = (id: string) => {
     setOpenEventId((prev) => (prev === id ? null : id));
@@ -51,12 +52,12 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
           <p className="hero-sub">
             {events.length === 0
               ? 'No events on the bench yet · wrap your first Secret Santa'
-              : `${activeEvents.length} ${activeEvents.length === 1 ? 'event' : 'events'} running · ${
+              : `${statsLabel}${
                   selectedEvent
                     ? drawCompleted
-                      ? `${selectedEvent.name} draw completed`
-                      : `next deadline ${formatShortDate(selectedEvent.registrationDeadline)}`
-                    : 'ready for the season'
+                      ? ` · ${selectedEvent.name} draw completed`
+                      : ` · next deadline ${formatShortDate(selectedEvent.registrationDeadline)}`
+                    : ' · no upcoming events'
                 }`}
           </p>
           <div className="actions">
@@ -89,14 +90,13 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
           onPrev={selectPrev}
           onNext={selectNext}
           onSelectIndex={selectByIndex}
+          hasAnyEvents={events.length > 0}
         />
       </section>
 
-      <div className="shelfhead">
+      <div className="shelfhead flex-wrap gap-2">
         <h2>On the bench</h2>
-        <span>
-          {events.length} {events.length === 1 ? 'event' : 'events'}
-        </span>
+        <span>{statsLabel}</span>
       </div>
 
       {events.length === 0 ? (
@@ -128,108 +128,149 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
         </div>
       ) : (
         <>
-          <div className="shelf" role="list" aria-label="Events shelf">
-            {events.map((ev, index) => {
-              const theme = PARCEL_THEMES[index % PARCEL_THEMES.length];
-              const isOpen = openEventId === ev.id;
-              const isDim = openEventId !== null && !isOpen ? true : openEventId === null && ev.status === 'EXCHANGE_COMPLETED';
-              return (
-                <button
-                  key={ev.id}
-                  type="button"
-                  aria-expanded={isOpen}
-                  className={`parcel ${theme} ${isOpen ? 'is-open' : ''} ${isDim ? 'is-dim' : ''}`}
-                  onClick={() => toggleParcel(ev.id)}
-                >
-                  <span className="string" />
-                  <span className="tag">{ev.name}</span>
-                  <span className="box">
-                    <span className="ribbon-v" />
-                    <span className="ribbon-h" />
-                    <span className="lid" />
-                    <span className="bow" />
-                  </span>
-                  <span className="shade" />
-                </button>
-              );
-            })}
-          </div>
+          {upcoming.length === 0 ? (
+            <div className="ws-panel p-6 text-center mt-4">
+              <p className="text-sm text-[#4E5B50] font-bold m-0">
+                No upcoming events on your bench right now. Your past events are listed below.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="shelf" role="list" aria-label="Events shelf">
+                {upcoming.map((ev, index) => {
+                  const theme = PARCEL_THEMES[index % PARCEL_THEMES.length];
+                  const isOpen = openEventId === ev.id;
+                  const isDim = openEventId !== null && !isOpen;
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      aria-expanded={isOpen}
+                      className={`parcel ${theme} ${isOpen ? 'is-open' : ''} ${isDim ? 'is-dim' : ''}`}
+                      onClick={() => toggleParcel(ev.id)}
+                    >
+                      <span className="string" />
+                      <span className="tag">{ev.name}</span>
+                      <span className="box">
+                        <span className="ribbon-v" />
+                        <span className="ribbon-h" />
+                        <span className="lid" />
+                        <span className="bow" />
+                      </span>
+                      <span className="shade" />
+                    </button>
+                  );
+                })}
+              </div>
 
-          {events.map((ev) => {
-            const isOpen = openEventId === ev.id;
-            const isDrawReady = ev.status === 'DRAW_COMPLETED';
-            const isCompleted = ev.status === 'EXCHANGE_COMPLETED';
-            return (
-              <section
-                key={ev.id}
-                className={`detail ${isOpen ? 'on' : ''}`}
-                aria-hidden={!isOpen}
-              >
-                <div className="detail-in">
-                  <div>
-                    <h3>{ev.name}</h3>
-                    <div className="chips">
-                      <span className="chip">{ev.participantCount} guests</span>
-                      <span className="chip">
-                        {formatBudgetRange(ev.budget, ev.currency, ev.budgetMin)}
-                      </span>
-                      <span className="chip">{formatShortDate(ev.exchangeDate)}</span>
-                      <span className={`chip ${isCompleted ? 'cran' : 'gold'}`}>
-                        {isDrawReady
-                          ? `Draw version ${ev.drawVersion || 1}`
-                          : formatEventStatusLabel(ev.status, ev.registrationClosed)}
-                      </span>
+              {upcoming.map((ev) => {
+                const isOpen = openEventId === ev.id;
+                const isDrawReady = ev.status === 'DRAW_COMPLETED';
+                const isCompleted = ev.status === 'EXCHANGE_COMPLETED';
+                return (
+                  <section
+                    key={ev.id}
+                    className={`detail ${isOpen ? 'on' : ''}`}
+                    aria-hidden={!isOpen}
+                  >
+                    <div className="detail-in">
+                      <div>
+                        <h3>{ev.name}</h3>
+                        <div className="chips">
+                          <span className="chip">{ev.participantCount} guests</span>
+                          <span className="chip">
+                            {formatBudgetRange(ev.budget, ev.currency, ev.budgetMin)}
+                          </span>
+                          <span className="chip">{formatShortDate(ev.exchangeDate)}</span>
+                          <span className={`chip ${isCompleted ? 'cran' : 'gold'}`}>
+                            {isDrawReady
+                              ? `Draw version ${ev.drawVersion || 1}`
+                              : formatEventStatusLabel(ev.status, ev.registrationClosed)}
+                          </span>
+                        </div>
+                      </div>
+                      {isDrawReady ? (
+                        <button
+                          type="button"
+                          className="btn btn-cran btn-sm"
+                          onClick={() => navigate(`/events/${ev.id}/draw`)}
+                        >
+                          Open my parcel
+                          <Gift className="w-4 h-4" />
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-cran btn-sm"
+                          onClick={() => navigate(`/events/${ev.id}`)}
+                        >
+                          Open event
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
-                  </div>
-                  {isDrawReady ? (
-                    <button
-                      type="button"
-                      className="btn btn-cran btn-sm"
-                      onClick={() => navigate(`/events/${ev.id}/draw`)}
+                    <div className="detail-foot">
+                      <p>
+                        {isDrawReady
+                          ? 'Your private parcel is sealed and ready to untie'
+                          : ev.registrationClosed
+                          ? 'Registration closed — ready for the organiser draw'
+                          : 'Draw not generated yet'}
+                      </p>
+                      <button
+                        type="button"
+                        className="btn btn-cream btn-sm"
+                        onClick={() => navigate(`/events/${ev.id}`)}
+                      >
+                        {isDrawReady ? 'Open event' : 'Review participants'}
+                      </button>
+                    </div>
+                  </section>
+                );
+              })}
+            </>
+          )}
+
+          {closed.length > 0 && (
+            <section className="mt-8" aria-label="Past Events">
+              <div className="shelfhead">
+                <h2>Past Events</h2>
+                <span>{closed.length} Closed</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                {closed.map((ev) => {
+                  const statusLabel =
+                    ev.status === 'EXCHANGE_COMPLETED'
+                      ? 'Exchange completed'
+                      : ev.status === 'DRAW_COMPLETED'
+                      ? 'Draw completed'
+                      : 'Closed';
+                  return (
+                    <Link
+                      key={ev.id}
+                      to={`/events/${ev.id}`}
+                      className="ws-panel p-4 flex items-center justify-between gap-4 opacity-90 hover:opacity-100 transition-opacity no-underline text-inherit"
                     >
-                      Open my parcel
-                      <Gift className="w-4 h-4" />
-                    </button>
-                  ) : isCompleted ? (
-                    <button
-                      type="button"
-                      className="btn btn-cream btn-sm"
-                      onClick={() => navigate(`/events/${ev.id}`)}
-                    >
-                      View summary
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn btn-cran btn-sm"
-                      onClick={() => navigate(`/events/${ev.id}`)}
-                    >
-                      Open event
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-                {!isCompleted && (
-                  <div className="detail-foot">
-                    <p>
-                      {isDrawReady
-                        ? 'Your private parcel is sealed and ready to untie'
-                        : ev.registrationClosed
-                        ? 'Registration closed — ready for the organiser draw'
-                        : 'Draw not generated yet'}
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn-cream btn-sm"
-                      onClick={() => navigate(`/events/${ev.id}`)}
-                    >
-                      {isDrawReady ? 'Open event' : 'Review participants'}
-                    </button>
-                  </div>
-                )}
-              </section>
-            );
-          })}
+                      <div className="min-w-0">
+                        <h3 className="font-['Fredoka'] text-lg font-medium m-0 mb-1.5 truncate">
+                          {ev.name}
+                        </h3>
+                        <div className="chips">
+                          <span className="chip">{ev.participantCount} guests</span>
+                          <span className="chip">
+                            {formatBudgetRange(ev.budget, ev.currency, ev.budgetMin)}
+                          </span>
+                          <span className="chip">{formatShortDate(ev.exchangeDate)}</span>
+                          <span className="chip cran">{statusLabel}</span>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-4 h-4 shrink-0 opacity-70" aria-hidden="true" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </>
       )}
 
@@ -239,10 +280,7 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
             <ListChecks className="w-5 h-5" />
           </span>
           <div className="txt">
-            <b>Your wishlist</b>
-            <span>
-              {primaryWishlist?.items.length ?? 0} items · {wishlistEvent.name}
-            </span>
+            <b>Wishlist</b>
           </div>
           <div className="stickers">
             {(primaryWishlist?.items.slice(0, 3) ?? []).map((item) => (

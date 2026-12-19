@@ -61,6 +61,79 @@ export function formatNumberWord(n: number): string {
   return words[n] ?? String(n);
 }
 
+export type EventCategory = 'running' | 'draw_completed' | 'closed';
+
+export interface EventSummary {
+  running: Event[];
+  drawCompleted: Event[];
+  closed: Event[];
+  upcoming: Event[];
+  counts: {
+    running: number;
+    drawCompleted: number;
+    closed: number;
+  };
+}
+
+export function hasEventExchangePassed(
+  event: Pick<Event, 'exchangeDate'>,
+  now: number = Date.now()
+): boolean {
+  if (!event.exchangeDate || !event.exchangeDate.trim()) return false;
+  const exchangeTime = new Date(event.exchangeDate).getTime();
+  return Number.isFinite(exchangeTime) && exchangeTime <= now;
+}
+
+export function classifyEvent(
+  event: Pick<Event, 'status' | 'exchangeDate'>,
+  now: number = Date.now()
+): EventCategory {
+  if (hasEventExchangePassed(event, now)) return 'closed';
+  if (event.status === 'DRAW_COMPLETED' || event.status === 'EXCHANGE_COMPLETED') {
+    return 'draw_completed';
+  }
+  return 'running';
+}
+
+export function partitionEvents(
+  events: Event[],
+  now: number = Date.now()
+): EventSummary {
+  const running: Event[] = [];
+  const drawCompleted: Event[] = [];
+  const closed: Event[] = [];
+  const upcoming: Event[] = [];
+
+  for (const ev of events) {
+    const category = classifyEvent(ev, now);
+    if (category === 'closed') {
+      closed.push(ev);
+    } else if (category === 'draw_completed') {
+      drawCompleted.push(ev);
+      upcoming.push(ev);
+    } else {
+      running.push(ev);
+      upcoming.push(ev);
+    }
+  }
+
+  return {
+    running,
+    drawCompleted,
+    closed,
+    upcoming,
+    counts: {
+      running: running.length,
+      drawCompleted: drawCompleted.length,
+      closed: closed.length,
+    },
+  };
+}
+
+export function formatEventSummaryStats(counts: EventSummary['counts']): string {
+  return `${counts.running} Running | ${counts.drawCompleted} Draw Completed | ${counts.closed} Closed`;
+}
+
 export function isEventRegistrationClosed(
   event: Pick<Event, 'status' | 'registrationClosed' | 'exchangeDate'>
 ): boolean {
