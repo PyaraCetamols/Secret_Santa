@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Moon } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useNearestEventCountdown } from '../../../hooks/useCountdown';
+import { useEventCarousel } from '../../../hooks/useCountdown';
+import { EventCountdownDisplay } from '../../common/EventCountdownCard';
 import type { Event, User } from '../../../types';
 import {
   formatBudgetRange,
@@ -29,8 +30,18 @@ export function StorybookDashboard({
   const activeEvents = events.filter(
     (e) => e.status === 'REGISTRATION_OPEN' || e.status === 'DRAW_COMPLETED' || e.status === 'DRAFT'
   );
-  const { nextUpcoming, countdown } = useNearestEventCountdown(events);
-  const nightsNum = Math.max(0, Math.floor(Number(countdown.hours) / 24));
+  const {
+    orderedEvents,
+    selectedEvent,
+    selectedIndex,
+    total,
+    drawCompleted,
+    countdown,
+    selectPrev,
+    selectNext,
+    selectByIndex,
+  } = useEventCarousel(events);
+  const nightsNum = Math.max(0, Number(countdown.days));
   const primaryActionEvent = activeEvents[0] || events[0];
   const openInviteEvents = events.filter((e) => !isEventRegistrationClosed(e));
   const ticketEvent =
@@ -47,11 +58,17 @@ export function StorybookDashboard({
           </h1>
           <p className="starline">
             <Moon className="w-3.5 h-3.5 text-[#E3C07F]" />
-            {nextUpcoming
-              ? nightsNum === 0
-                ? `Tonight's chapter · ${nextUpcoming.name}`
-                : `${formatNumberWord(nightsNum)} ${nightsNum === 1 ? 'night' : 'nights'} until the exchange`
-              : 'Begin your winter gift exchange'}
+            {!selectedEvent
+              ? 'Begin your winter gift exchange'
+              : drawCompleted
+              ? `Draw completed · ${selectedEvent.name}`
+              : countdown.state === 'invalid'
+              ? selectedEvent.name
+              : countdown.state === 'expired'
+              ? `Exchange time reached · ${selectedEvent.name}`
+              : nightsNum === 0
+              ? `Tonight's chapter · ${selectedEvent.name}`
+              : `${formatNumberWord(nightsNum)} ${nightsNum === 1 ? 'night' : 'nights'} until ${selectedEvent.name}`}
           </p>
           <div className="actions">
             {primaryActionEvent ? (
@@ -211,36 +228,17 @@ export function StorybookDashboard({
             </div>
           )}
 
-          <div className="stub">
-            {nextUpcoming ? (
-              <>
-                <div className="stub-top">
-                  <span>Gifts out the door</span>
-                  <b>{formatShortDate(nextUpcoming.exchangeDate)}</b>
-                </div>
-                <div className="clock" aria-label="Countdown to exchange">
-                  <div className="u">
-                    <div className="n">{countdown.hours}</div>
-                    <div className="l">Hours</div>
-                  </div>
-                  <div className="c">:</div>
-                  <div className="u">
-                    <div className="n">{countdown.mins}</div>
-                    <div className="l">Mins</div>
-                  </div>
-                  <div className="c">:</div>
-                  <div className="u">
-                    <div className="n">{countdown.secs}</div>
-                    <div className="l">Secs</div>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="clock" aria-label="No upcoming events">
-                <span className="n" style={{ fontSize: '18px' }}>No Upcoming Events</span>
-              </div>
-            )}
-          </div>
+          <EventCountdownDisplay
+            events={orderedEvents}
+            selectedEvent={selectedEvent}
+            selectedIndex={selectedIndex}
+            total={total}
+            drawCompleted={drawCompleted}
+            countdown={countdown}
+            onPrev={selectPrev}
+            onNext={selectNext}
+            onSelectIndex={selectByIndex}
+          />
 
           <p className="railnote">
             Wrapping paper and the good scissors are in the second drawer.

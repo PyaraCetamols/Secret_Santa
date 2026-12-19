@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Gift, Lock, Sparkles } from 'lucide-react';
 import { useDirection } from '../app/providers/DirectionProvider';
 import { DirectionShell } from '../components/navigation/DirectionShell';
+import { Avatar } from '../components/common/Avatar';
+import { EventCountdownInline } from '../components/common/EventCountdownCard';
 import { ErrorState, LoadingState } from '../components/common/StateViews';
 import { drawService, eventService, wishlistService } from '../services';
 import type { Event, MyAssignment, Wishlist } from '../types';
@@ -110,6 +112,9 @@ export function MyAssignmentPage() {
           <div className={`${cardCls} text-center py-10 space-y-4`}>
             <Lock className="w-8 h-8 mx-auto opacity-70" />
             <h1 className={`${headingCls} text-3xl m-0`}>Waiting for the draw</h1>
+            <div className="flex justify-center">
+              <EventCountdownInline key={event.id} event={event} />
+            </div>
             <p className="text-sm opacity-80 max-w-md mx-auto">
               Assignments have not been generated for {event.name} yet. Once the organiser runs the
               draw, your private recipient and their wishlist will appear here.
@@ -143,11 +148,10 @@ export function MyAssignmentPage() {
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-current/15">
                 <div className="flex items-center gap-4">
-                  <img
-                    alt={assignment.recipient.name}
-                    src={
-                      assignment.recipient.avatarUrl || '/assets/default-avatar.jpg'
-                    }
+                  <Avatar
+                    userId={assignment.recipient.id}
+                    name={assignment.recipient.name}
+                    src={assignment.recipient.avatarUrl}
                     className="w-16 h-16 rounded-full object-cover border-2 border-current/25 shrink-0"
                   />
                   <div>

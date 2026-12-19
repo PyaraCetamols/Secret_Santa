@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Gift, Link2, ListChecks, Plus } from 'lucide-react';
-import { useNearestEventCountdown } from '../../../hooks/useCountdown';
+import { useEventCarousel } from '../../../hooks/useCountdown';
+import { EventCountdownDisplay } from '../../common/EventCountdownCard';
 import type { Event, User, Wishlist } from '../../../types';
 import {
   formatBudgetRange,
   formatEventStatusLabel,
-  formatNumberWord,
   formatShortDate,
 } from '../../../utils/format';
 
@@ -26,9 +26,18 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
   const activeEvents = events.filter(
     (e) => e.status === 'REGISTRATION_OPEN' || e.status === 'DRAW_COMPLETED' || e.status === 'DRAFT'
   );
-  const { nextUpcoming, countdown } = useNearestEventCountdown(events);
+  const {
+    orderedEvents,
+    selectedEvent,
+    selectedIndex,
+    total,
+    drawCompleted,
+    countdown,
+    selectPrev,
+    selectNext,
+    selectByIndex,
+  } = useEventCarousel(events);
   const wishlistEvent = events.find((e) => e.id === primaryWishlist?.eventId) || events[0];
-  const nightsNum = Math.max(0, Math.floor(Number(countdown.hours) / 24));
 
   const toggleParcel = (id: string) => {
     setOpenEventId((prev) => (prev === id ? null : id));
@@ -42,8 +51,12 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
           <p className="hero-sub">
             {events.length === 0
               ? 'No events on the bench yet · wrap your first Secret Santa'
-              : `${activeEvents.length} ${activeEvents.length === 1 ? 'event' : 'events'} running · next deadline ${
-                  nextUpcoming ? formatShortDate(nextUpcoming.registrationDeadline) : 'soon'
+              : `${activeEvents.length} ${activeEvents.length === 1 ? 'event' : 'events'} running · ${
+                  selectedEvent
+                    ? drawCompleted
+                      ? `${selectedEvent.name} draw completed`
+                      : `next deadline ${formatShortDate(selectedEvent.registrationDeadline)}`
+                    : 'ready for the season'
                 }`}
           </p>
           <div className="actions">
@@ -66,39 +79,17 @@ export function WorkshopDashboard({ user, events, primaryWishlist }: DashboardVi
           </div>
         </div>
 
-        <div className="board-countdown">
-          {nextUpcoming ? (
-            <>
-              <div className="lab">
-                <span>Gifts out the door</span>
-                <span>{formatShortDate(nextUpcoming.exchangeDate)}</span>
-              </div>
-              <div className="date">
-                {nightsNum === 0
-                  ? 'Ready for exchange'
-                  : `${formatNumberWord(nightsNum)} ${nightsNum === 1 ? 'night' : 'nights'} to go`}
-              </div>
-              <div className="digits">
-                <div className="dg">
-                  <b>{countdown.hours}</b>
-                  <span>Hours</span>
-                </div>
-                <div className="dg">
-                  <b>{countdown.mins}</b>
-                  <span>Mins</span>
-                </div>
-                <div className="dg">
-                  <b>{countdown.secs}</b>
-                  <span>Secs</span>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="date" style={{ padding: '16px 0', textAlign: 'center' }}>
-              No Upcoming Events
-            </div>
-          )}
-        </div>
+        <EventCountdownDisplay
+          events={orderedEvents}
+          selectedEvent={selectedEvent}
+          selectedIndex={selectedIndex}
+          total={total}
+          drawCompleted={drawCompleted}
+          countdown={countdown}
+          onPrev={selectPrev}
+          onNext={selectNext}
+          onSelectIndex={selectByIndex}
+        />
       </section>
 
       <div className="shelfhead">

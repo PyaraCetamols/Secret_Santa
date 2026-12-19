@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, TreePine } from 'lucide-react';
+import { Avatar } from '../../common/Avatar';
 import type { EventInvitePreview, User } from '../../../types';
 import {
   formatBudgetRange,
@@ -135,11 +136,9 @@ export function WorkshopJoinView({
 
             {preview && (
               <p className="flex items-center gap-2 text-[12.5px] font-bold text-[#4E5B50] m-0 mb-5">
-                <img
-                  alt={preview.organiserName}
-                  src={
-                    preview.organiserAvatarUrl || '/assets/default-avatar.jpg'
-                  }
+                <Avatar
+                  name={preview.organiserName}
+                  src={preview.organiserAvatarUrl}
                   className="w-[26px] h-[26px] rounded-full object-cover border-2 border-[#17261E]"
                 />
                 <span>

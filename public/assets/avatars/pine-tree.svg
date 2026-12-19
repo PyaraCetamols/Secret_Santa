@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Christmas tree mascot avatar">
+  <defs>
+    <radialGradient id="bg-tree" cx="50%" cy="32%" r="74%">
+      <stop offset="0%" stop-color="#273963"/>
+      <stop offset="100%" stop-color="#0F182D"/>
+    </radialGradient>
+    <linearGradient id="tree-green" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3B8C62"/>
+      <stop offset="100%" stop-color="#194B33"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg-tree)"/>
+  <!-- Snowflakes -->
+  <g fill="#FBF5E8" opacity="0.55">
+    <circle cx="22" cy="28" r="2.2"/>
+    <circle cx="105" cy="30" r="2"/>
+    <circle cx="18" cy="74" r="1.8"/>
+    <circle cx="108" cy="78" r="2.2"/>
+    <circle cx="30" cy="108" r="1.5"/>
+    <circle cx="98" cy="106" r="1.5"/>
+  </g>
+  <!-- Trunk -->
+  <rect x="54" y="102" width="20" height="22" rx="4" fill="#7D4F2E"/>
+  <!-- Tree layers -->
+  <path d="M64 46L18 106h92L64 46z" fill="url(#tree-green)" stroke="#194B33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M64 34L27 83h74L64 34z" fill="url(#tree-green)" stroke="#1B553A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M64 24L38 61h52L64 24z" fill="#3D9467" stroke="#1E5D3F" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Snow trim -->
+  <path d="M40 59c6 4 11-2 16 2s11-2 16 2 10-2 16-4" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
+  <path d="M29 81c7 4 13-2 20 2s15-2 22 2 14-2 28-4" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>
+  <!-- Garland -->
+  <path d="M32 95c16 8 48 8 64 0" fill="none" stroke="#EED49B" stroke-width="2.6" stroke-dasharray="2 6" stroke-linecap="round"/>
+  <!-- Baubles -->
+  <circle cx="44" cy="95" r="4.8" fill="#D13B49"/>
+  <circle cx="84" cy="95" r="4.8" fill="#EED49B"/>
+  <circle cx="64" cy="99" r="4.2" fill="#5D9CD6"/>
+  <circle cx="48" cy="52" r="3.6" fill="#EED49B"/>
+  <circle cx="79" cy="52" r="3.6" fill="#D13B49"/>
+  <!-- Gold star topper -->
+  <path d="M64 10l4 8.5 9.2 1.2-6.7 6.4 1.7 9.1L64 30.8l-8.2 4.4 1.7-9.1-6.7-6.4 9.2-1.2z" fill="#F3CE78" stroke="#C9983A" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Friendly mascot face -->
+  <circle cx="54" cy="70" r="3.4" fill="#132B20"/>
+  <circle cx="74" cy="70" r="3.4" fill="#132B20"/>
+  <circle cx="55.1" cy="68.9" r="1.1" fill="#FFFFFF"/>
+  <circle cx="75.1" cy="68.9" r="1.1" fill="#FFFFFF"/>
+  <ellipse cx="47" cy="74.5" rx="4.2" ry="2.4" fill="#EA8D8F" opacity="0.65"/>
+  <ellipse cx="81" cy="74.5" rx="4.2" ry="2.4" fill="#EA8D8F" opacity="0.65"/>
+  <path d="M59 75c2.8 3 7.2 3 10 0" fill="none" stroke="#FFFDF5" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

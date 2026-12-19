@@ -589,7 +589,7 @@
 
 .dir-storybook .stub-top {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 12px;
@@ -605,9 +605,25 @@
 
 .dir-storybook .stub-top b {
   font-family: 'Fraunces', serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--cream);
+}
+
+.dir-storybook .timer-event-row {
+  margin-top: 3px;
+  min-width: 0;
+}
+
+.dir-storybook .timer-event-name {
+  display: block;
+  font-family: 'Fraunces', serif;
   font-size: 15px;
   font-weight: 500;
   color: var(--cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dir-storybook .clock {
@@ -618,8 +634,13 @@
   padding-top: 16px;
 }
 
+.dir-storybook .clock.is-days {
+  gap: 8px;
+}
+
 .dir-storybook .clock .u {
   text-align: center;
+  min-width: 0;
 }
 
 .dir-storybook .clock .n {
@@ -631,6 +652,10 @@
   color: var(--cream);
 }
 
+.dir-storybook .clock.is-days .n {
+  font-size: 25px;
+}
+
 .dir-storybook .clock .l {
   font-size: 8.5px;
   letter-spacing: 0.2em;
@@ -639,12 +664,115 @@
   margin-top: 6px;
 }
 
+.dir-storybook .clock.is-days .l {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+
 .dir-storybook .clock .c {
   font-family: 'Fraunces', serif;
   font-size: 22px;
   color: var(--champ);
   line-height: 30px;
   padding-bottom: 0;
+}
+
+.dir-storybook .clock.is-days .c {
+  font-size: 19px;
+  line-height: 25px;
+}
+
+.dir-storybook .timer-status {
+  padding-top: 16px;
+  text-align: center;
+}
+
+.dir-storybook .timer-status-icon {
+  width: 22px;
+  height: 22px;
+  margin: 0 auto 8px;
+  color: var(--champ);
+}
+
+.dir-storybook .timer-status-title {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--cream);
+  line-height: 1.25;
+}
+
+.dir-storybook .timer-status.is-complete .timer-status-title {
+  color: var(--champ);
+}
+
+.dir-storybook .timer-status-sub {
+  font-size: 12px;
+  color: rgba(244, 231, 207, 0.72);
+  margin: 5px 0 0;
+  line-height: 1.45;
+}
+
+.dir-storybook .timer-carousel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.dir-storybook .timer-nav-btn {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--champ);
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.dir-storybook .timer-nav-btn:hover {
+  background: rgba(227, 192, 127, 0.12);
+  border-color: var(--champ);
+}
+
+.dir-storybook .timer-indicators {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dir-storybook .timer-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dir-storybook .timer-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(244, 231, 207, 0.28);
+  cursor: pointer;
+  transition: width 0.18s, background 0.18s;
+}
+
+.dir-storybook .timer-dot.is-active {
+  width: 16px;
+  background: var(--champ);
+}
+
+.dir-storybook .timer-count {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(244, 231, 207, 0.65);
 }
 
 .dir-storybook .railnote {

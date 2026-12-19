@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useNearestEventCountdown } from '../../../hooks/useCountdown';
+import { useEventCarousel } from '../../../hooks/useCountdown';
+import { EventCountdownDisplay } from '../../common/EventCountdownCard';
 import type { Event, User, Wishlist } from '../../../types';
 import {
   formatBudgetRange,
@@ -31,7 +32,17 @@ export function AtelierDashboard({
     (e) => e.status === 'REGISTRATION_OPEN' || e.status === 'DRAW_COMPLETED' || e.status === 'DRAFT'
   );
   const closedEvents = events.filter((e) => e.status === 'EXCHANGE_COMPLETED');
-  const { nextUpcoming, countdown } = useNearestEventCountdown(events);
+  const {
+    orderedEvents,
+    selectedEvent,
+    selectedIndex,
+    total,
+    drawCompleted,
+    countdown,
+    selectPrev,
+    selectNext,
+    selectByIndex,
+  } = useEventCarousel(events);
   const sealedDrawEvent = events.find((e) => e.status === 'DRAW_COMPLETED');
   const wishlistTargetEvent = events[0];
   const wishlistCount = primaryWishlist?.items.length ?? 0;
@@ -41,13 +52,18 @@ export function AtelierDashboard({
       ? 'No commissions yet'
       : `${formatNumberWord(activeEvents.length)} running, ${formatNumberWord(closedEvents.length).toLowerCase()} closed`;
 
-  const nightsLeft = Math.max(0, Math.floor(Number(countdown.hours) / 24));
-  const nightsText =
-    nextUpcoming
-      ? nightsLeft === 0
-        ? `Exchange today · ${nextUpcoming.name}`
-        : `${formatNumberWord(nightsLeft)} ${nightsLeft === 1 ? 'night' : 'nights'} until the exchange`
-      : 'Ready for your first seasonal exchange';
+  const nightsLeft = Math.max(0, Number(countdown.days));
+  const nightsText = !selectedEvent
+    ? 'Ready for your first seasonal exchange'
+    : drawCompleted
+    ? `Draw completed · ${selectedEvent.name}`
+    : countdown.state === 'invalid'
+    ? selectedEvent.name
+    : countdown.state === 'expired'
+    ? `Exchange time reached · ${selectedEvent.name}`
+    : nightsLeft === 0
+    ? `Exchange today · ${selectedEvent.name}`
+    : `${formatNumberWord(nightsLeft)} ${nightsLeft === 1 ? 'night' : 'nights'} until ${selectedEvent.name}`;
 
   const openInviteEvents = events.filter((e) => !isEventRegistrationClosed(e));
   const ticketEvent =
@@ -247,36 +263,17 @@ export function AtelierDashboard({
             </div>
           )}
 
-          <div className="stub">
-            {nextUpcoming ? (
-              <>
-                <div className="stub-top">
-                  <span>Gifts out the door</span>
-                  <b>{formatShortDate(nextUpcoming.exchangeDate)}</b>
-                </div>
-                <div className="clock" aria-label="Countdown to exchange">
-                  <div className="u">
-                    <div className="n">{countdown.hours}</div>
-                    <div className="l">Hours</div>
-                  </div>
-                  <div className="c">:</div>
-                  <div className="u">
-                    <div className="n">{countdown.mins}</div>
-                    <div className="l">Mins</div>
-                  </div>
-                  <div className="c">:</div>
-                  <div className="u">
-                    <div className="n">{countdown.secs}</div>
-                    <div className="l">Secs</div>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="clock" aria-label="No upcoming events">
-                <span className="n" style={{ fontSize: '18px' }}>No Upcoming Events</span>
-              </div>
-            )}
-          </div>
+          <EventCountdownDisplay
+            events={orderedEvents}
+            selectedEvent={selectedEvent}
+            selectedIndex={selectedIndex}
+            total={total}
+            drawCompleted={drawCompleted}
+            countdown={countdown}
+            onPrev={selectPrev}
+            onNext={selectNext}
+            onSelectIndex={selectByIndex}
+          />
 
           {wishlistTargetEvent && (
             <Link className="wishlink" to={`/events/${wishlistTargetEvent.id}/wishlist`}>

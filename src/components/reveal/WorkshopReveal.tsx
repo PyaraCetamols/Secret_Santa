@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Gift } from 'lucide-react';
+import { Avatar } from '../common/Avatar';
 import type { MyAssignment, User, WishlistItem } from '../../types';
 import { formatBudgetRange, formatMoney, formatShortDate } from '../../utils/format';
 
@@ -112,11 +113,10 @@ export function WorkshopReveal({ user, assignment, recipientItems }: RevealViewP
           <div className="card-in">
             <h2 className="reveal-name">{assignment.recipient.name}</h2>
             <div className="who-row">
-              <img
-                alt={assignment.recipient.name}
-                src={
-                  assignment.recipient.avatarUrl || '/assets/default-avatar.jpg'
-                }
+              <Avatar
+                userId={assignment.recipient.id}
+                name={assignment.recipient.name}
+                src={assignment.recipient.avatarUrl}
               />
               {assignment.recipient.city && <span>{assignment.recipient.city}</span>}
               {assignment.recipient.city && assignment.recipient.email && <span>·</span>}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Winter robin avatar">
+  <defs>
+    <radialGradient id="bg-robin" cx="50%" cy="32%" r="74%">
+      <stop offset="0%" stop-color="#4A6B82"/>
+      <stop offset="100%" stop-color="#223544"/>
+    </radialGradient>
+    <linearGradient id="breast-red" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DE644B"/>
+      <stop offset="100%" stop-color="#B03A2E"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg-robin)"/>
+  <!-- Tiny snow dots -->
+  <g fill="#FFFFFF" opacity="0.55">
+    <circle cx="25" cy="25" r="2.2"/>
+    <circle cx="102" cy="28" r="2"/>
+    <circle cx="19" cy="68" r="1.6"/>
+    <circle cx="109" cy="62" r="2.1"/>
+  </g>
+  <!-- Pine branch -->
+  <path d="M12 108c28-6 76-6 104 0" stroke="#4D3526" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#2F6B4B">
+    <ellipse cx="26" cy="108" rx="9" ry="3.6" transform="rotate(-18 26 108)"/>
+    <ellipse cx="102" cy="108" rx="9" ry="3.6" transform="rotate(18 102 108)"/>
+  </g>
+  <!-- Little red holly berries -->
+  <circle cx="22" cy="104" r="2.8" fill="#C93443"/>
+  <circle cx="106" cy="104" r="2.8" fill="#C93443"/>
+  <!-- Wings -->
+  <ellipse cx="32" cy="79" rx="11" ry="20" transform="rotate(24 32 79)" fill="#59473D"/>
+  <ellipse cx="96" cy="79" rx="11" ry="20" transform="rotate(-24 96 79)" fill="#59473D"/>
+  <!-- Plump body -->
+  <ellipse cx="64" cy="74" rx="33" ry="34" fill="#6E584B"/>
+  <!-- Warm robin breast -->
+  <path d="M36 74c0-18 12-30 28-30s28 12 28 30c0 19-12 31-28 31S36 93 36 74z" fill="url(#breast-red)"/>
+  <!-- Creamy belly tuft -->
+  <ellipse cx="64" cy="96" rx="18" ry="11" fill="#F4EAD9"/>
+  <!-- Eyes -->
+  <circle cx="51" cy="59" r="4.2" fill="#1F1C1A"/>
+  <circle cx="77" cy="59" r="4.2" fill="#1F1C1A"/>
+  <circle cx="52.4" cy="57.6" r="1.5" fill="#FFFFFF"/>
+  <circle cx="78.4" cy="57.6" r="1.5" fill="#FFFFFF"/>
+  <!-- Rosy cheeks -->
+  <ellipse cx="43" cy="67" rx="4.5" ry="2.8" fill="#F7C2B2" opacity="0.5"/>
+  <ellipse cx="85" cy="67" rx="4.5" ry="2.8" fill="#F7C2B2" opacity="0.5"/>
+  <!-- Beak -->
+  <polygon points="57,64 71,64 64,75" fill="#F0B548"/>
+  <polygon points="57,64 64,64 64,75" fill="#F7CE76"/>
+  <!-- Knit sage scarf -->
+  <path d="M37 78c10 7 44 7 54 0l2 9c-10 7-48 7-58 0l2-9z" fill="#2A6A4E"/>
+  <path d="M39 82.5c10 4.5 40 4.5 50 0" fill="none" stroke="#EED49B" stroke-width="2" stroke-dasharray="5 5"/>
+  <!-- Head tuft & tiny beret cap -->
+  <path d="M40 46c4-15 16-23 24-23s20 8 24 23H40z" fill="#B52D3A"/>
+  <rect x="37" y="42" width="54" height="8" rx="4" fill="#FBF5E8"/>
+  <circle cx="64" cy="22" r="5.5" fill="#FBF5E8"/>
+</svg>

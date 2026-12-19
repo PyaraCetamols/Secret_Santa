@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Snowflake avatar">
+  <defs>
+    <radialGradient id="bg-flake" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#223D63"/>
+      <stop offset="100%" stop-color="#0D192B"/>
+    </radialGradient>
+    <radialGradient id="flake-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#B9E1FF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#B9E1FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg-flake)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#flake-glow)"/>
+  <!-- Tiny twinkling dots -->
+  <g fill="#EED49B" opacity="0.72">
+    <circle cx="24" cy="24" r="2"/>
+    <circle cx="104" cy="28" r="1.8"/>
+    <circle cx="22" cy="100" r="1.8"/>
+    <circle cx="104" cy="98" r="2.1"/>
+    <circle cx="64" cy="14" r="1.4"/>
+    <circle cx="16" cy="64" r="1.4"/>
+    <circle cx="112" cy="64" r="1.4"/>
+  </g>
+  <!-- 6-point ornate crystalline snowflake -->
+  <g transform="translate(64 64)" stroke="#F4FAFF" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g stroke-width="4.2">
+      <line x1="0" y1="-40" x2="0" y2="40"/>
+      <line x1="0" y1="-40" x2="0" y2="40" transform="rotate(60)"/>
+      <line x1="0" y1="-40" x2="0" y2="40" transform="rotate(120)"/>
+    </g>
+    <g stroke-width="3">
+      <g>
+        <path d="M-9 -24L0 -32L9 -24"/>
+        <path d="M-12 -14L0 -22L12 -14"/>
+      </g>
+      <g transform="rotate(60)">
+        <path d="M-9 -24L0 -32L9 -24"/>
+        <path d="M-12 -14L0 -22L12 -14"/>
+      </g>
+      <g transform="rotate(120)">
+        <path d="M-9 -24L0 -32L9 -24"/>
+        <path d="M-12 -14L0 -22L12 -14"/>
+      </g>
+      <g transform="rotate(180)">
+        <path d="M-9 -24L0 -32L9 -24"/>
+        <path d="M-12 -14L0 -22L12 -14"/>
+      </g>
+      <g transform="rotate(240)">
+        <path d="M-9 -24L0 -32L9 -24"/>
+        <path d="M-12 -14L0 -22L12 -14"/>
+      </g>
+      <g transform="rotate(300)">
+        <path d="M-9 -24L0 -32L9 -24"/>
+        <path d="M-12 -14L0 -22L12 -14"/>
+      </g>
+    </g>
+    <!-- Gold tips -->
+    <g fill="#EED49B" stroke="none">
+      <circle cx="0" cy="-42" r="3.4"/>
+      <circle cx="0" cy="42" r="3.4"/>
+      <circle cx="36.4" cy="-21" r="3.4"/>
+      <circle cx="-36.4" cy="21" r="3.4"/>
+      <circle cx="36.4" cy="21" r="3.4"/>
+      <circle cx="-36.4" cy="-21" r="3.4"/>
+    </g>
+    <!-- Cute center medallion face -->
+    <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="#D9EEFF" stroke="#F4FAFF" stroke-width="2.4"/>
+    <circle cx="0" cy="0" r="10.5" fill="#FBF8F1" stroke="none"/>
+    <circle cx="-4.2" cy="-1.2" r="1.9" fill="#1E3554" stroke="none"/>
+    <circle cx="4.2" cy="-1.2" r="1.9" fill="#1E3554" stroke="none"/>
+    <ellipse cx="-6.6" cy="2" rx="2.1" ry="1.3" fill="#EFA2A8" opacity="0.7" stroke="none"/>
+    <ellipse cx="6.6" cy="2" rx="2.1" ry="1.3" fill="#EFA2A8" opacity="0.7" stroke="none"/>
+    <path d="M-3.5 3.2c1.8 2 5.2 2 7 0" stroke="#1E3554" stroke-width="1.8"/>
+  </g>
+</svg>

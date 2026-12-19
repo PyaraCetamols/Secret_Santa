@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Polar bear avatar">
+  <defs>
+    <radialGradient id="bg-bear" cx="50%" cy="32%" r="74%">
+      <stop offset="0%" stop-color="#2A584D"/>
+      <stop offset="100%" stop-color="#112923"/>
+    </radialGradient>
+    <radialGradient id="fur-polar" cx="42%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E9EC"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg-bear)"/>
+  <!-- Snowflakes -->
+  <g fill="#FBF5E8" opacity="0.5">
+    <circle cx="22" cy="30" r="2.2"/>
+    <circle cx="105" cy="26" r="1.9"/>
+    <circle cx="18" cy="76" r="1.7"/>
+    <circle cx="110" cy="72" r="2.1"/>
+  </g>
+  <!-- Ears -->
+  <circle cx="39" cy="44" r="11" fill="url(#fur-polar)"/>
+  <circle cx="39" cy="44" r="5.8" fill="#E3C9C4"/>
+  <circle cx="89" cy="44" r="11" fill="url(#fur-polar)"/>
+  <circle cx="89" cy="44" r="5.8" fill="#E3C9C4"/>
+  <!-- Shoulders -->
+  <path d="M22 128c5-20 20-32 42-32s37 12 42 32H22z" fill="url(#fur-polar)"/>
+  <!-- Cozy mustard gold scarf -->
+  <path d="M35 94c10 7 48 7 58 0l4 13c-12 7-52 7-66 0l4-13z" fill="#DBA94A"/>
+  <path d="M37 100c10 5 44 5 54 0" fill="none" stroke="#9F2C38" stroke-width="2.6" stroke-dasharray="6 5"/>
+  <rect x="40" y="102" width="13" height="24" rx="4" fill="#C49136"/>
+  <rect x="40" y="114" width="13" height="3.2" fill="#9F2C38"/>
+  <!-- Head -->
+  <ellipse cx="64" cy="68" rx="31" ry="29" fill="url(#fur-polar)"/>
+  <!-- Snout -->
+  <ellipse cx="64" cy="77" rx="14" ry="11" fill="#F0ECE5"/>
+  <!-- Cheeks -->
+  <ellipse cx="43" cy="72" rx="5.2" ry="3.2" fill="#E89A9D" opacity="0.45"/>
+  <ellipse cx="85" cy="72" rx="5.2" ry="3.2" fill="#E89A9D" opacity="0.45"/>
+  <!-- Eyes -->
+  <circle cx="50" cy="62" r="3.8" fill="#1F2B28"/>
+  <circle cx="78" cy="62" r="3.8" fill="#1F2B28"/>
+  <circle cx="51.2" cy="60.8" r="1.3" fill="#FFFFFF"/>
+  <circle cx="79.2" cy="60.8" r="1.3" fill="#FFFFFF"/>
+  <!-- Nose -->
+  <ellipse cx="64" cy="73" rx="6.2" ry="4.6" fill="#2A3330"/>
+  <ellipse cx="62" cy="71.6" rx="2" ry="1.1" fill="#FFFFFF" opacity="0.45"/>
+  <!-- Smile -->
+  <path d="M64 77.5v3.5M58 82c2.5 2.5 4.8 2.2 6-1 1.2 3.2 3.5 3.5 6 1" fill="none" stroke="#4D4A45" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Little knit earmuff / winter pom hat tilted on ear -->
+  <path d="M48 41c4-14 19-20 30-14 7 4 12 10 14 16-14-5-29-6-44-2z" fill="#B52D3A"/>
+  <rect x="46" y="37" width="46" height="8" rx="4" transform="rotate(6 69 41)" fill="#FBF5E8"/>
+  <circle cx="76" cy="23" r="5.5" fill="#FBF5E8"/>
+</svg>

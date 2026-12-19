@@ -8,6 +8,7 @@ import type { Notification } from '../../types';
 import { NotificationPopover } from '../notifications/NotificationPopover';
 import { DirectionSwitcher } from '../common/DirectionSwitcher';
 import { CompactFooter, FullFooter, MinimalFooter } from '../common/SiteFooters';
+import { Avatar } from '../common/Avatar';
 import { WorkshopAtmosphere } from '../common/WorkshopAtmosphere';
 
 interface DirectionShellProps {
@@ -280,9 +281,10 @@ export function DirectionShell({
                         }}
                         aria-expanded={accountOpen}
                       >
-                        <img
-                          alt={user.name}
-                          src={user.avatarUrl || '/assets/default-avatar.jpg'}
+                        <Avatar
+                          userId={user.id}
+                          name={user.name}
+                          src={user.avatarUrl}
                         />
                         <span className="hand">{firstName}</span>
                       </button>
@@ -468,9 +470,10 @@ export function DirectionShell({
                     }}
                     aria-expanded={accountOpen}
                   >
-                    <img
-                      alt={user.name}
-                      src={user.avatarUrl || '/assets/default-avatar.jpg'}
+                    <Avatar
+                      userId={user.id}
+                      name={user.name}
+                      src={user.avatarUrl}
                     />
                     <span>{firstName}</span>
                   </button>
@@ -688,9 +691,10 @@ export function DirectionShell({
                       }}
                       aria-expanded={accountOpen}
                     >
-                      <img
-                        alt={user.name}
-                        src={user.avatarUrl || '/assets/default-avatar.jpg'}
+                      <Avatar
+                        userId={user.id}
+                        name={user.name}
+                        src={user.avatarUrl}
                       />
                       <span>{user.name}</span>
                     </button>

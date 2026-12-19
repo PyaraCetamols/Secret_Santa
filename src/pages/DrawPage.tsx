@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '../components/common/StateViews';
 import { AtelierReveal } from '../components/reveal/AtelierReveal';
 import { WorkshopReveal } from '../components/reveal/WorkshopReveal';
 import { StorybookReveal } from '../components/reveal/StorybookReveal';
+import { EventCountdownInline } from '../components/common/EventCountdownCard';
 import { drawService, eventService, wishlistService } from '../services';
 import type { DrawStatus, Event, MyAssignment, WishlistItem } from '../types';
 
@@ -144,6 +145,9 @@ export function DrawPage() {
             <p className="text-[10px] uppercase tracking-[0.25em] opacity-70 mb-2">
               {event.name} · Draw &amp; Reveal
             </p>
+            <div className="flex justify-center mb-4">
+              <EventCountdownInline key={event.id} event={event} />
+            </div>
 
             {runningDraw ? (
               <div className="py-10 space-y-4">

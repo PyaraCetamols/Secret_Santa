@@ -22,6 +22,11 @@ import {
 import { useAuth } from '../app/providers/AuthProvider';
 import { useDirection } from '../app/providers/DirectionProvider';
 import { DirectionShell } from '../components/navigation/DirectionShell';
+import { Avatar } from '../components/common/Avatar';
+import {
+  EventCountdownCard,
+  EventCountdownInline,
+} from '../components/common/EventCountdownCard';
 import { ErrorState, LoadingState, UnauthorizedState } from '../components/common/StateViews';
 import {
   drawService,
@@ -42,7 +47,6 @@ import {
   formatBudgetRange,
   formatEventStatusLabel,
   formatShortDate,
-  getInitials,
   isEventRegistrationClosed,
   toDateInputValue,
 } from '../utils/format';
@@ -508,6 +512,9 @@ export function EventDashboardPage() {
                   <span className="text-[10px] uppercase tracking-[0.22em] opacity-75">
                     {isOrganiser ? 'You are organiser' : `Organised by ${event.organiserName}`}
                   </span>
+                  {activeTab !== 'overview' && (
+                    <EventCountdownInline key={event.id} event={event} />
+                  )}
                 </div>
                 <h1 className={`${headingCls} text-4xl sm:text-5xl leading-tight m-0 mb-2`}>
                   {event.name}
@@ -725,52 +732,55 @@ export function EventDashboardPage() {
                   </div>
                 </div>
 
-                {/* Invite Sidebar */}
-                {registrationClosedForSharing ? (
-                  <aside className={creamCardCls}>
-                    <p className="text-[10px] uppercase tracking-[0.24em] opacity-70 m-0 mb-2">
-                      Registration Closed
-                    </p>
-                    <h3 className={`${headingCls} text-2xl m-0 mb-2`}>Invitations closed</h3>
-                    <p className="text-xs opacity-75 m-0">
-                      Registration for this event is closed. New participants can no longer join.
-                    </p>
-                  </aside>
-                ) : (
-                  <aside className={creamCardCls}>
-                    <p className="text-[10px] uppercase tracking-[0.24em] opacity-70 m-0 mb-2">
-                      Invite Guests
-                    </p>
-                    <h3 className={`${headingCls} text-2xl m-0 mb-2`}>Share this exchange</h3>
-                    <p className="text-xs opacity-75 mb-4">
-                      Friends can open the invitation link or enter the code on the Join page.
-                    </p>
+                {/* Event Countdown & Invite Sidebar */}
+                <div className="space-y-6">
+                  <EventCountdownCard key={event.id} event={event} />
+                  {registrationClosedForSharing ? (
+                    <aside className={creamCardCls}>
+                      <p className="text-[10px] uppercase tracking-[0.24em] opacity-70 m-0 mb-2">
+                        Registration Closed
+                      </p>
+                      <h3 className={`${headingCls} text-2xl m-0 mb-2`}>Invitations closed</h3>
+                      <p className="text-xs opacity-75 m-0">
+                        Registration for this event is closed. New participants can no longer join.
+                      </p>
+                    </aside>
+                  ) : (
+                    <aside className={creamCardCls}>
+                      <p className="text-[10px] uppercase tracking-[0.24em] opacity-70 m-0 mb-2">
+                        Invite Guests
+                      </p>
+                      <h3 className={`${headingCls} text-2xl m-0 mb-2`}>Share this exchange</h3>
+                      <p className="text-xs opacity-75 mb-4">
+                        Friends can open the invitation link or enter the code on the Join page.
+                      </p>
 
-                    {event.inviteCode && (
-                      <div className="p-3.5 border border-current/20 text-center mb-4">
-                        <span className="text-[10px] uppercase tracking-[0.2em] opacity-65 block">
-                          Invite code
-                        </span>
-                        <b className="text-2xl tracking-[0.24em]">{event.inviteCode}</b>
-                      </div>
-                    )}
+                      {event.inviteCode && (
+                        <div className="p-3.5 border border-current/20 text-center mb-4">
+                          <span className="text-[10px] uppercase tracking-[0.2em] opacity-65 block">
+                            Invite code
+                          </span>
+                          <b className="text-2xl tracking-[0.24em]">{event.inviteCode}</b>
+                        </div>
+                      )}
 
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyInvite()}
-                      className={
-                        direction === 'atelier'
-                          ? 'at-btn w-full'
-                          : direction === 'workshop'
-                          ? 'btn btn-cran w-full'
-                          : 'btn-dark'
-                      }
-                    >
-                      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      {copied ? 'Link copied' : 'Copy invitation link'}
-                    </button>
-                  </aside>
-                )}
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyInvite()}
+                        className={
+                          direction === 'atelier'
+                            ? 'at-btn w-full'
+                            : direction === 'workshop'
+                            ? 'btn btn-cran w-full'
+                            : 'btn-dark'
+                        }
+                      >
+                        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                        {copied ? 'Link copied' : 'Copy invitation link'}
+                      </button>
+                    </aside>
+                  )}
+                </div>
               </div>
             )}
 
@@ -802,17 +812,12 @@ export function EventDashboardPage() {
                         className="py-3.5 flex items-center justify-between gap-4"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          {p.avatarUrl ? (
-                            <img
-                              src={p.avatarUrl}
-                              alt={p.name}
-                              className="w-10 h-10 rounded-full object-cover border border-current/25 shrink-0"
-                            />
-                          ) : (
-                            <div className="w-10 h-10 rounded-full border border-current/25 grid place-items-center text-xs font-bold shrink-0">
-                              {getInitials(p.name)}
-                            </div>
-                          )}
+                          <Avatar
+                            userId={p.userId}
+                            name={p.name}
+                            src={p.avatarUrl}
+                            className="w-10 h-10 rounded-full object-cover border border-current/25 shrink-0"
+                          />
                           <div className="min-w-0">
                             <div className="font-semibold text-sm truncate flex items-center gap-2">
                               <span>{p.name}</span>
