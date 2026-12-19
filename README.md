@@ -518,8 +518,7 @@ Frontend & backend static checks can be run with `npm run lint`, `npm run typech
 
 ## Acknowledgements
 
-- Built for **WinterHacks** by the **Secret Santa, Sorted** team.
-- Documentation structure inspired by [Girish-Garg/JunkSnap](https://github.com/Girish-Garg/JunkSnap).
+- Built for **WinterHacks** by the **PyaraCetamol** team.
 
 ---
 
