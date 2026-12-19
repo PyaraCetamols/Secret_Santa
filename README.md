@@ -24,6 +24,13 @@
   <img src="https://img.shields.io/badge/Amazon_DynamoDB-Single--Table-4053D6?style=flat-square&logo=amazondynamodb&logoColor=white" alt="Amazon DynamoDB" />
   <img src="https://img.shields.io/badge/Vitest-12%20tests-6E9F18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" />
+  <a href="https://secret-santa-70t3jd.amplify.app/">
+  <img src="https://img.shields.io/badge/Live_Demo-Visit_App-17402C?style=flat-square" alt="Live Demo" />
+</a>
+</p>
+
+<p>
+  <a href="https://secret-santa-70t3jd.amplify.app/"><strong> Live Demo →</strong></a>
 </p>
 
 </div>
